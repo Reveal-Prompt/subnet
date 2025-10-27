@@ -27,13 +27,13 @@ def get_config() -> "bt.Config":
     # Subtensor network to connect to
     parser.add_argument(
         "--subtensor.network",
-        default="finney",
+        default="local",
         help="Bittensor network to connect to.",
     )
     # Chain endpoint to connect to
     parser.add_argument(
         "--subtensor.chain_endpoint",
-        default="wss://entrypoint-finney.opentensor.ai:443",
+        default="ws://127.0.0.1:9944",
         help="Chain endpoint to connect to.",
     )
     # Adds override arguments for network and netuid.

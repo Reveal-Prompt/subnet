@@ -43,16 +43,9 @@ class Miner(BaseMinerNeuron):
         super(Miner, self).__init__(config=config)
 
         # TODO(developer): Anything specific to your use case you can do here
-    def refine_prompt(prompt):
-        """Call Gemini API"""
- 
-        response = client.models.generate_content(
-            model='gemini-2.5-flash',
-            contents=prompt
-        )
-        raw_res = response.text
-
-        return raw_res
+    async def refine_prompt(self, prompt):
+        
+        return prompt
     
     async def forward(
         self, synapse: template.protocol.ReversePrompt
@@ -60,6 +53,8 @@ class Miner(BaseMinerNeuron):
         
         try:
             print("Checkpoint 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+            print(f"Synapse :  {synapse}")
+           
             refined_prompt = await self.refine_prompt(synapse.prompt) 
 
             synapse.output = refined_prompt

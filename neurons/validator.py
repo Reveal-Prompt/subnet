@@ -49,14 +49,15 @@ class Validator(BaseValidatorNeuron):
 
     async def forward(self):
         print("Checkpoint 1 ================================================================================================================================== ")
+        print(f"Axons : -----{self.metagraph}")
         responses = await self.dendrite.forward(
             axons=self.metagraph.axons,
             synapse=ReversePrompt(prompt="This is a prompt")
         )
-        
-        time.sleep(5000)
         print(f"Vali Output: {responses}")
-        return "Response : " + responses
+        time.sleep(5)
+        
+        return responses 
 
 # The main function parses the configuration and runs the validator.
 if __name__ == "__main__":

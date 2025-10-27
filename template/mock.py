@@ -44,8 +44,8 @@ class MockMetagraph(bt.metagraph):
         self.sync(subtensor=subtensor)
 
         for axon in self.axons:
-            axon.ip = "27.34.111.219"
-            axon.port = 8091
+            axon.ip = "127.0.0.1"
+            # axon.port = 8091
 
         bt.logging.info(f"Metagraph: {self}")
         bt.logging.info(f"Axons: {self.axons}")
