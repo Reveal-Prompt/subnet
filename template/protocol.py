@@ -52,8 +52,8 @@ class ReversePrompt(bt.Synapse):
     """
 
     # Required request input, filled by sending dendrite caller.
-    prompt: str
-
+    # prompt: str
+    path_to_image:str
     # Optional request output, filled by receiving axon.
     output: typing.Optional[str] = None
     # time: time.time()

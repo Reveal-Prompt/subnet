@@ -24,8 +24,12 @@ from google import genai
 # Bittensor Miner Template:
 import template
 
+
+
 # import base miner class which takes care of most of the boilerplate
 from template.base.miner import BaseMinerNeuron
+from google.genai import types
+
 
 
 class Miner(BaseMinerNeuron):
@@ -36,16 +40,34 @@ class Miner(BaseMinerNeuron):
 
     This class provides reasonable default behavior for a miner such as blacklisting unrecognized hotkeys, prioritizing requests based on stake, and forwarding requests to the forward function. If you need to define custom
     """
-    
+
+
 
 
     def __init__(self, config=None):
         super(Miner, self).__init__(config=config)
 
         # TODO(developer): Anything specific to your use case you can do here
-    async def refine_prompt(self, prompt):
-        
-        return prompt
+   
+    def generate_prompt(path_to_image: str):
+        with open(path_to_image, 'rb') as f:
+            image_bytes = f.read()
+
+            client = genai.Client(api_key="AIzaSyBRgX-eXSauG-Ivlf8PptmuGCsN8-DgnA0")
+            response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=[
+                types.Part.from_bytes(
+                data=image_bytes,
+                mime_type='image/jpeg',
+            ),
+            'Caption this image.'
+            ]
+            
+           
+            )
+            print(f"Response Text: {response.text}")
+            return response.text
     
     async def forward(
         self, synapse: template.protocol.ReversePrompt
@@ -55,10 +77,12 @@ class Miner(BaseMinerNeuron):
             print("Checkpoint 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
             print(f"Synapse :  {synapse}")
            
-            refined_prompt = await self.refine_prompt(synapse.prompt) 
+            # refined_prompt = await self.refine_prompt(synapse.prompt) 
 
-            synapse.output = refined_prompt
+            # synapse.output = refined_prompt
             
+            generate_prompt = self.generate_prompt(synapse.path_to_image)
+            synapse.output = generate_prompt
             print(f"Miner Output: {synapse.output}")
             return synapse
         

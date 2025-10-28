@@ -22,14 +22,22 @@ import time
 
 # Bittensor
 import bittensor as bt
+from click import prompt
 
 # import base validator class which takes care of most of the boilerplate
+from template import api
 from template.base.validator import BaseValidatorNeuron
 from template.protocol import ReversePrompt
 # Bittensor Validator Template:
 from template.validator import forward
+from google import genai
+from google.genai import types
+from PIL import Image
+from io import BytesIO
+from openai import OpenAI
+import base64
 
-
+client = OpenAI(api_key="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") 
 class Validator(BaseValidatorNeuron):
     """
     Your validator neuron class. You should use this class to define your validator's behavior. In particular, you should replace the forward function with your own logic.
@@ -41,21 +49,46 @@ class Validator(BaseValidatorNeuron):
 
     def __init__(self, config=None):
         super(Validator, self).__init__(config=config)
-
+        
         bt.logging.info("load_state()")
         self.load_state()
 
         # TODO(developer): Anything specific to your use case you can do here
+        
+        
+    def generateimage(self, prompt: str):
+        
+        result = client.images.generate(
+            model="dall-e-2",
+            prompt=prompt
+        )
+        print()
+        image = result.data[0].url
+       
+        
+        
+        # with open("image/generated_image.png", "wb") as f:
+        #     f.write("url: "+ image)
+        
+        return f"{image}"
+
+
 
     async def forward(self):
         print("Checkpoint 1 ================================================================================================================================== ")
         print(f"Axons : -----{self.metagraph}")
+        
+        
+        output = self.generateimage("Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme")
+
+        print(output)
+        
         responses = await self.dendrite.forward(
             axons=self.metagraph.axons,
-            synapse=ReversePrompt(prompt="This is a prompt")
+            synapse=ReversePrompt(path_to_image=output)
         )
-        print(f"Vali Output: {responses}")
-        time.sleep(5)
+        
+        # time.sleep(5)
         
         return responses 
 
