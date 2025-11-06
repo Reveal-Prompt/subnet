@@ -1,100 +1,104 @@
 # The MIT License (MIT)
 # Copyright © 2023 Yuma Rao
-# TODO(developer): Set your name
-# Copyright © 2023 <your name>
-
-# Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
-# documentation files (the “Software”), to deal in the Software without restriction, including without limitation
-# the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software,
-# and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-# The above copyright notice and this permission notice shall be included in all copies or substantial portions of
-# the Software.
-
-# THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO
-# THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-# THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-# OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
-# DEALINGS IN THE SOFTWARE.
-
+# Copyright © 2025 Prashant
 
 import time
-
-# Bittensor
+import torch
+from PIL import Image
 import bittensor as bt
-from click import prompt
-
-# import base validator class which takes care of most of the boilerplate
-from template import api
+from transformers import CLIPProcessor, CLIPModel
 from template.base.validator import BaseValidatorNeuron
 from template.protocol import ReversePrompt
-# Bittensor Validator Template:
-from template.validator import forward
-from google import genai
-from google.genai import types
-from PIL import Image
-from io import BytesIO
-from openai import OpenAI
-import base64
+import numpy as np
 
-client = OpenAI(api_key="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") 
+# ---------- Setup CLIP Model once ----------
+clip_model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to("cuda" if torch.cuda.is_available() else "cpu")
+clip_processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
+device = "cuda" if torch.cuda.is_available() else "cpu"
+
+
 class Validator(BaseValidatorNeuron):
-    """
-    Your validator neuron class. You should use this class to define your validator's behavior. In particular, you should replace the forward function with your own logic.
-
-    This class inherits from the BaseValidatorNeuron class, which in turn inherits from BaseNeuron. The BaseNeuron class takes care of routine tasks such as setting up wallet, subtensor, metagraph, logging directory, parsing config, etc. You can override any of the methods in BaseNeuron if you need to customize the behavior.
-
-    This class provides reasonable default behavior for a validator such as keeping a moving average of the scores of the miners and using them to set weights at the end of each epoch. Additionally, the scores are reset for new hotkeys at the end of each epoch.
-    """
-
     def __init__(self, config=None):
-        super(Validator, self).__init__(config=config)
-        
-        bt.logging.info("load_state()")
+        super().__init__(config=config)
+        bt.logging.info("Validator Initialized")
         self.load_state()
 
-        # TODO(developer): Anything specific to your use case you can do here
-        
-        
-    def generateimage(self, prompt: str):
-        
-        result = client.images.generate(
-            model="dall-e-2",
-            prompt=prompt
-        )
-        print()
-        image = result.data[0].url
-       
-        
-        
-        # with open("image/generated_image.png", "wb") as f:
-        #     f.write("url: "+ image)
-        
-        return f"{image}"
+    # ------------------------- #
+    # Generate image using OpenAI
+    # ------------------------- #
+    def generateimage(self, prompt: str) -> str:
+        """
+        Generates a base image (reference) for evaluation.
+        Replace this with your preferred model or generator logic.
+        """
+        # For testing: using a static image URL
+        # Later: replace with DALL-E, Gemini, or custom subnet generation
+        image_url = "https://img.freepik.com/premium-psd/digital-marketing-agency-corporate-social-media-posts-banner-instagram-post-template_612040-1873.jpg"
+        bt.logging.info(f"Generated base image for prompt: {prompt}")
+        return image_url
 
 
-
+    # ------------------------- #
+    # Forward Pass
+    # ------------------------- #
     async def forward(self):
-        print("Checkpoint 1 ================================================================================================================================== ")
-        print(f"Axons : -----{self.metagraph}")
-        
-        
-        output = self.generateimage("Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme")
+        """
+        1. Generate a reference image
+        2. Send ReversePrompt to miners
+        3. Compute CLIP reward per miner response
+        4. Update scores
+        """
+        prompt = "Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme"
+        ref_image_url = self.generateimage(prompt)
+        bt.logging.info(f"Reference image URL: {ref_image_url}")
 
-        print(output)
-        
+        # Send the prompt to miners
         responses = await self.dendrite.forward(
             axons=self.metagraph.axons,
-            synapse=ReversePrompt(path_to_image=output)
+            synapse=ReversePrompt(path_to_image=ref_image_url),
+            timeout=10,
         )
-        
-        # time.sleep(5)
-        
-        return responses 
 
-# The main function parses the configuration and runs the validator.
+        bt.logging.info(f"Received {len(responses)} responses from miners")
+
+        # Compute rewards for each miner
+        rewards = {}
+        miner_uids = []
+        for uid, resp in enumerate(responses):
+            if not resp or not getattr(resp, "image_url", None):
+                rewards[uid] = 0.0
+                continue
+
+            reward = self.get_reward(ref_image_url, resp.image_url)
+            rewards[uid] = reward
+            miner_uids.append(uid)
+
+        bt.logging.info(f"Computed rewards: {rewards}")
+
+
+
+        if isinstance(rewards, dict):
+            rewards = np.array(list(rewards.values()), dtype=float)
+        else:
+            rewards = np.array(rewards, dtype=float)
+
+        # Update miner scores
+        self.update_scores(rewards, miner_uids)
+
+        # Wait briefly before next round
+        time.sleep(5)
+        return responses
+
+
+# ------------------------- #
+# Main Loop
+# ------------------------- #
 if __name__ == "__main__":
     with Validator() as validator:
         while True:
             bt.logging.info(f"Validator running... {time.time()}")
+            try:
+                validator.run()
+            except Exception as e:
+                bt.logging.error(f"Validator error: {e}")
             time.sleep(5)

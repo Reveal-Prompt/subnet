@@ -34,22 +34,43 @@ def reward(query: int, response: int) -> float:
     )
     return 1.0 if response == query * 2 else 0
 
-
-def get_rewards(
-    self,
-    query: int,
-    responses: List[float],
-) -> np.ndarray:
+    # ------------------------- #
+    # Reward Function using CLIP Similarity
+    # ------------------------- #
+def get_rewards(self, reference_path: str, candidate_path: str) -> float:
     """
-    Returns an array of rewards for the given query and responses.
-
-    Args:
-    - query (int): The query sent to the miner.
-    - responses (List[float]): A list of responses from the miner.
-
-    Returns:
-    - np.ndarray: An array of rewards for the given query and responses.
+    Calculates CLIP cosine similarity between reference image and candidate image.
+    Returns reward in [0, 1].
     """
-    # Get all the reward results by iteratively calling your reward() function.
+    try:
+        ref_img = Image.open(reference_path).convert("RGB")
+        cand_img = Image.open(candidate_path).convert("RGB")
 
-    return np.array([reward(query, response) for response in responses])
+        inputs = clip_processor(images=[ref_img, cand_img], return_tensors="pt").to(device)
+
+        with torch.no_grad():
+            feats = clip_model.get_image_features(**inputs)
+            feats = feats / feats.norm(p=2, dim=-1, keepdim=True)
+            cosine_sim = torch.matmul(feats[0], feats[1]).item()
+
+        reward = (cosine_sim + 1) / 2  # normalize to [0,1]
+        return reward
+
+    except Exception as e:
+        bt.logging.error(f"Reward computation failed: {e}")
+        return 0.0
+
+# ------------------------- #
+# Update Miner Scores
+# ------------------------- #
+def update_scores(self, rewards: dict, miner_uids: list):
+    """
+    Update the scores of miners using computed rewards.
+    """
+    for uid, score in zip(miner_uids, rewards.values()):
+        self.scores[uid] = 0.9 * self.scores.get(uid, 0.0) + 0.1 * score  # exponential moving avg
+        bt.logging.info(f"Updated miner {uid} score -> {self.scores[uid]:.4f}")
+
+    # Push weights to subtensor at the end of an epoch
+    self.set_weights()
+

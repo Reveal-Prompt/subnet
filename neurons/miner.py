@@ -23,6 +23,7 @@ import bittensor as bt
 from google import genai
 # Bittensor Miner Template:
 import template
+import requests
 
 
 
@@ -49,40 +50,48 @@ class Miner(BaseMinerNeuron):
 
         # TODO(developer): Anything specific to your use case you can do here
    
-    def generate_prompt(path_to_image: str):
-        with open(path_to_image, 'rb') as f:
-            image_bytes = f.read()
 
-            client = genai.Client(api_key="AIzaSyBRgX-eXSauG-Ivlf8PptmuGCsN8-DgnA0")
-            response = client.models.generate_content(
+    def generate_prompt(self, path_to_image: str):
+
+        # check if it's a URL
+        if path_to_image.startswith("http://") or path_to_image.startswith("https://"):
+            response = requests.get(path_to_image)
+            response.raise_for_status()
+            image_bytes = response.content
+        else:
+            with open(path_to_image, 'rb') as f:
+                image_bytes = f.read()
+
+        client = genai.Client(api_key="AIzaSyBRgX-eXSauG-Ivlf8PptmuGCsN8-DgnA0")
+
+        response = client.models.generate_content(
             model='gemini-2.5-flash',
             contents=[
                 types.Part.from_bytes(
-                data=image_bytes,
-                mime_type='image/jpeg',
-            ),
-            'Caption this image.'
+                    data=image_bytes,
+                    mime_type='image/jpeg',
+                ),
+                'Generate a detailed prompt describing the image above.'
             ]
-            
-           
-            )
-            print(f"Response Text: {response.text}")
-            return response.text
-    
+        )
+
+        # print(f"Response Text: {response.text}")
+        return response.text
+        
     async def forward(
         self, synapse: template.protocol.ReversePrompt
     ) -> template.protocol.ReversePrompt:
         
         try:
-            print("Checkpoint 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
-            print(f"Synapse :  {synapse}")
+            # print("Checkpoint 2 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+            # print(f"Synapse :  {synapse}")
            
             # refined_prompt = await self.refine_prompt(synapse.prompt) 
 
             # synapse.output = refined_prompt
             
-            generate_prompt = self.generate_prompt(synapse.path_to_image)
-            synapse.output = generate_prompt
+            generated_prompt = self.generate_prompt(synapse.path_to_image)
+            synapse.output = generated_prompt
             print(f"Miner Output: {synapse.output}")
             return synapse
         
