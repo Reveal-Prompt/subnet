@@ -147,14 +147,14 @@ class BaseValidatorNeuron(BaseNeuron):
                 bt.logging.info(f"step({self.step}) block({self.block})")
 
                 # Run multiple forwards concurrently.
-                # self.loop.run_until_complete(self.concurrent_forward())
-                try:
-                    asyncio.get_running_loop()  # raises if none
-                    # already in a running loop -> schedule safely
-                    fut = asyncio.run_coroutine_threadsafe(self.concurrent_forward(), asyncio.get_running_loop())
-                    fut.result()
-                except RuntimeError:
-                    asyncio.run(self.concurrent_forward())
+                self.loop.run_until_complete(self.concurrent_forward())
+                # try:
+                #     asyncio.get_running_loop()  # raises if none
+                #     # already in a running loop -> schedule safely
+                #     fut = asyncio.run_coroutine_threadsafe(self.concurrent_forward(), asyncio.get_running_loop())
+                #     fut.result()
+                # except RuntimeError:
+                #     asyncio.run(self.concurrent_forward())
 
 
                 # Check if we should exit.

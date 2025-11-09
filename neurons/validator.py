@@ -15,6 +15,10 @@ from io import BytesIO
 import torch.nn.functional as F
 from torchvision import transforms
 from lpips import LPIPS  # perceptual similarity
+import asyncio
+
+
+
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
 # initialize LPIPS model once
@@ -47,8 +51,6 @@ class Validator(BaseValidatorNeuron):
         # similar smiley 
         image_url = "https://images.pexels.com/photos/1498332/pexels-photo-1498332.jpeg?cs=srgb&dl=pexels-reafonbgates-1498332.jpg&fm=jpg"
 
-        # image_url = "https://as1.ftcdn.net/v2/jpg/02/95/26/46/500_F_295264675_clwKZxogAhxLS9sD163Tgkz1WMHsq1RJ.jpg"
-        # image_url = "https://img.freepik.com/premium-psd/digital-marketing-agency-corporate-social-media-posts-banner-instagram-post-template_612040-1873.jpg"
         bt.logging.info(f"Generated base image for prompt: {prompt}")
         return image_url
 
@@ -65,9 +67,7 @@ class Validator(BaseValidatorNeuron):
         """
         prompt = "Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme"
         ref_image_url = self.generateimage(prompt)
-        # bt.logging.info(f"Reference image URL: {ref_image_url}")
 
-        breakpoint()
         # Send the prompt to miners
         responses = await self.dendrite.forward(
             axons=self.metagraph.axons,
@@ -76,13 +76,7 @@ class Validator(BaseValidatorNeuron):
         )
         # similar smiley
         response_url = "https://i.etsystatic.com/34157985/r/il/73be71/5424486437/il_570xN.5424486437_83zw.jpg"
-        # response_url = "https://as1.ftcdn.net/v2/jpg/02/95/26/46/500_F_295264675_clwKZxogAhxLS9sD163Tgkz1WMHsq1RJ.jpg"
 
-        # response_url = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVIAuClGIVG7Eira7nHUU-t7IdYajgPzajXUiAh6UeXiBApBxPZlW8Z6gniQpS8RoHEjk&usqp=CAU"
-        # response_url = "https://i.guim.co.uk/img/media/6bb1314dbe7b5b178616018f3096c0477790956f/0_982_5000_3000/master/5000.jpg?width=465&dpr=1&s=none&crop=none"
-        # response_url = "https://amateurphotographer.com/wp-content/uploads/sites/7/2023/05/GettyImages-smartphone-portrait-1390308537.jpg?w=900"
-
-        # bt.logging.info(f"Received {responses} responses from miners")
 
         # Compute rewards for each miner
         rewards = {}
@@ -92,17 +86,13 @@ class Validator(BaseValidatorNeuron):
                 rewards[uid] = 0.0
                 continue
 
-            breakpoint()
-            # reward = self.get_rewards(ref_image_url, resp.image_url)
-            reward = self.get_rewards(ref_image_url, response_url)
+            reward = await asyncio.to_thread(self.get_rewards, ref_image_url, response_url)
             bt.logging.info(f"UID {uid} response image URL: {ref_image_url}, reward: {reward}")
             rewards[uid] = reward
             miner_uids.append(uid)
         
 
         bt.logging.info(f"Computed rewards: {rewards}")
-
-        breakpoint()
 
         # Build both a numeric array (for checks) and a dict (for update_scores)
         if isinstance(rewards, dict):
@@ -131,10 +121,10 @@ class Validator(BaseValidatorNeuron):
             else:
                 rewards_for_update = {i: float(v) for i, v in enumerate(rewards_array.tolist())}
 
-        # Finally call update_scores with the dict that has UID -> float
+
         self.update_scores(rewards_for_update, miner_uids)
-        # Wait briefly before next round
-        time.sleep(5)
+
+        await asyncio.sleep(5)
         return responses
 
     def get_rewards(self, reference_path: str, candidate_path: str) -> float:
@@ -206,7 +196,7 @@ class Validator(BaseValidatorNeuron):
             bt.logging.info(f"Updated miner {uid} score -> {self.scores[uid]:.4f}")
 
         # Push weights to subtensor at the end of an epoch
-        self.set_weights()
+        # self.set_weights()
 
 
 
