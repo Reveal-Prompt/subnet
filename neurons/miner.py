@@ -24,12 +24,17 @@ from google import genai
 # Bittensor Miner Template:
 import template
 import requests
+import os
 
 
 
 # import base miner class which takes care of most of the boilerplate
 from template.base.miner import BaseMinerNeuron
 from google.genai import types
+from dotenv import load_dotenv
+
+
+load_dotenv()
 
 
 
@@ -62,7 +67,7 @@ class Miner(BaseMinerNeuron):
             with open(path_to_image, 'rb') as f:
                 image_bytes = f.read()
 
-        client = genai.Client(api_key="AIzaSyBRgX-eXSauG-Ivlf8PptmuGCsN8-DgnA0")
+        client = genai.Client(api_key=os.getenv("GEMENI_API"))
 
 #         response = """Here's a detailed prompt describing the image:
 
