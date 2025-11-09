@@ -64,65 +64,65 @@ class Miner(BaseMinerNeuron):
 
         client = genai.Client(api_key="AIzaSyBRgX-eXSauG-Ivlf8PptmuGCsN8-DgnA0")
 
-        response = """Here's a detailed prompt describing the image:
+#         response = """Here's a detailed prompt describing the image:
 
-A square social media post or ad template with a clean, modern, and engaging design, promoting "Creative Social Media Marketing."
+# A square social media post or ad template with a clean, modern, and engaging design, promoting "Creative Social Media Marketing."
 
-The dominant background is a vibrant gradient blue, with subtle lighter areas in the center suggesting a cloud-like or ethereal effect.
+# The dominant background is a vibrant gradient blue, with subtle lighter areas in the center suggesting a cloud-like or ethereal effect.
 
-**Main Visuals & Text:**
-*   **Central Figure:** A smiling young woman with long brown hair, wearing round red-rimmed glasses and a light olive green collared shirt, is prominently featured on the right side. She is holding a dark gray smartphone with both hands, looking down at the screen with a cheerful expression.
-*   **Main Headline (Left Side):** Large, bold text arranged vertically. "Creative" and "Marketing" are in a flowing, light green/yellow script font. "Social" and "Media" are in a clean, bold, white sans-serif font, stacked between the script words. The overall headline reads "Creative Social Media Marketing."
-*   **Floating 3D Emojis/Icons:** Scattered across the blue background are various 3D social media-related graphics:
-    *   Top left: A red heart icon (like a "like" button).
-    *   Mid-right: A yellow emoji face with heart eyes.
-    *   Upper right: A blue thumbs-up icon (like a Facebook "like").
-    *   Far right: A red YouTube play button icon.
-*   **Logo Placeholder (Top Right):** A small yellow triangular play button icon followed by "LOGO" and "Tagline" in white text.
+# **Main Visuals & Text:**
+# *   **Central Figure:** A smiling young woman with long brown hair, wearing round red-rimmed glasses and a light olive green collared shirt, is prominently featured on the right side. She is holding a dark gray smartphone with both hands, looking down at the screen with a cheerful expression.
+# *   **Main Headline (Left Side):** Large, bold text arranged vertically. "Creative" and "Marketing" are in a flowing, light green/yellow script font. "Social" and "Media" are in a clean, bold, white sans-serif font, stacked between the script words. The overall headline reads "Creative Social Media Marketing."
+# *   **Floating 3D Emojis/Icons:** Scattered across the blue background are various 3D social media-related graphics:
+#     *   Top left: A red heart icon (like a "like" button).
+#     *   Mid-right: A yellow emoji face with heart eyes.
+#     *   Upper right: A blue thumbs-up icon (like a Facebook "like").
+#     *   Far right: A red YouTube play button icon.
+# *   **Logo Placeholder (Top Right):** A small yellow triangular play button icon followed by "LOGO" and "Tagline" in white text.
 
-**Service List (Mid-Left):**
-*   Below the main headline, there's a list of services in white, sans-serif text, each prefixed with a thin vertical white line:
-    *   | Page Platform Management
-    *   | Influencer Marketing
-    *   | Content Creation
-    *   | Content Marketing
-    *   | Community Management
-    *   | Consulting & Strategy
-    *   | Email Marketing
+# **Service List (Mid-Left):**
+# *   Below the main headline, there's a list of services in white, sans-serif text, each prefixed with a thin vertical white line:
+#     *   | Page Platform Management
+#     *   | Influencer Marketing
+#     *   | Content Creation
+#     *   | Content Marketing
+#     *   | Community Management
+#     *   | Consulting & Strategy
+#     *   | Email Marketing
 
-**Quote (Bottom of Blue Section):**
-*   A white text box with a curved edge at the bottom contains the quote: "Connect Engage Succeed, Where Ideas Go Viral." in white sans-serif text.
+# **Quote (Bottom of Blue Section):**
+# *   A white text box with a curved edge at the bottom contains the quote: "Connect Engage Succeed, Where Ideas Go Viral." in white sans-serif text.
 
-**Bottom White Banner Section:**
-*   This section features a clean white background with a subtle green border on the very left.
-*   **Left Side (Empowerment Message):** "Empowering Your" in black text, followed by "Online Presence" in larger, bold white text set against a rectangular lime green highlight.
-*   **Right Side (Contact Information):**
-    *   "Call for more:" in black text.
-    *   "www.yourwebsite.com" in black text.
-    *   "000 123 456 789" in bold black text (a placeholder phone number).
-    *   Various small icons: a colorful Instagram logo, a blue Facebook 'f' logo, a black and white speech bubble/call icon, and a black and white QR code.
+# **Bottom White Banner Section:**
+# *   This section features a clean white background with a subtle green border on the very left.
+# *   **Left Side (Empowerment Message):** "Empowering Your" in black text, followed by "Online Presence" in larger, bold white text set against a rectangular lime green highlight.
+# *   **Right Side (Contact Information):**
+#     *   "Call for more:" in black text.
+#     *   "www.yourwebsite.com" in black text.
+#     *   "000 123 456 789" in bold black text (a placeholder phone number).
+#     *   Various small icons: a colorful Instagram logo, a blue Facebook 'f' logo, a black and white speech bubble/call icon, and a black and white QR code.
 
-**Template Features (Very Bottom Green Banner):**
-*   A thin lime green strip at the very bottom displays small icons and text indicating template features: "Fully Editable," "Layer Organised," "Free Font Used," and "Easy Image Change."
-*   *Note: The text "IMAGE NOT INCLUDED" appears in a gray band at the very top of the overall template, indicating a placeholder.*
+# **Template Features (Very Bottom Green Banner):**
+# *   A thin lime green strip at the very bottom displays small icons and text indicating template features: "Fully Editable," "Layer Organised," "Free Font Used," and "Easy Image Change."
+# *   *Note: The text "IMAGE NOT INCLUDED" appears in a gray band at the very top of the overall template, indicating a placeholder.*
 
-The overall aesthetic is professional, friendly, and visually appealing, suitable for a digital marketing agency or social media specialist's promotional material."""
+# The overall aesthetic is professional, friendly, and visually appealing, suitable for a digital marketing agency or social media specialist's promotional material."""
 
-        # response = client.models.generate_content(
-        #     model='gemini-2.5-flash',
-        #     contents=[
-        #         types.Part.from_bytes(
-        #             data=image_bytes,
-        #             mime_type='image/jpeg',
-        #         ),
-        #         'Generate a detailed prompt describing the image above.'
-        #     ]
-        # )
+        response = client.models.generate_content(
+            model='gemini-2.5-flash',
+            contents=[
+                types.Part.from_bytes(
+                    data=image_bytes,
+                    mime_type='image/jpeg',
+                ),
+                'Generate a detailed prompt describing the image above and remember to limit the description to 100 words only'
+            ]
+        )
 
-        print(f"Response Text: {response}")
-        return response
-        # print(f"Response Text: {response.text}")
-        # return response.text
+        # print(f"Response Text: {response}")
+        # return response
+        print(f"Response Text: {response.text}")
+        return response.text
         
     async def forward(
         self, synapse: template.protocol.ReversePrompt

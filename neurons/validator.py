@@ -15,9 +15,13 @@ from io import BytesIO
 import torch.nn.functional as F
 from torchvision import transforms
 from lpips import LPIPS  # perceptual similarity
+from openai import OpenAI
 import asyncio
+from dotenv import load_dotenv
+import os
 
 
+load_dotenv()
 
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
@@ -30,6 +34,7 @@ clip_model = CLIPModel.from_pretrained("openai/clip-vit-base-patch32").to("cuda"
 clip_processor = CLIPProcessor.from_pretrained("openai/clip-vit-base-patch32")
 device = "cuda" if torch.cuda.is_available() else "cpu"
 
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY")) 
 
 class Validator(BaseValidatorNeuron):
     def __init__(self, config=None):
@@ -45,11 +50,13 @@ class Validator(BaseValidatorNeuron):
         Generates a base image (reference) for evaluation.
         Replace this with your preferred model or generator logic.
         """
-        # For testing: using a static image URL
-        # Later: replace with DALL-E, Gemini, or custom subnet generation
 
-        # similar smiley 
-        image_url = "https://images.pexels.com/photos/1498332/pexels-photo-1498332.jpeg?cs=srgb&dl=pexels-reafonbgates-1498332.jpg&fm=jpg"
+        result= client.images.generate(
+            model="dall-e-2",
+            prompt=prompt
+        )
+        image_url= result.data[0].url
+
 
         bt.logging.info(f"Generated base image for prompt: {prompt}")
         return image_url
@@ -67,6 +74,7 @@ class Validator(BaseValidatorNeuron):
         """
         prompt = "Create a picture of a nano banana dish in a fancy restaurant with a Gemini theme"
         ref_image_url = self.generateimage(prompt)
+        breakpoint()
 
         # Send the prompt to miners
         responses = await self.dendrite.forward(
@@ -74,22 +82,21 @@ class Validator(BaseValidatorNeuron):
             synapse=ReversePrompt(path_to_image=ref_image_url),
             timeout=10,
         )
-        # similar smiley
-        response_url = "https://i.etsystatic.com/34157985/r/il/73be71/5424486437/il_570xN.5424486437_83zw.jpg"
-
 
         # Compute rewards for each miner
         rewards = {}
         miner_uids = []
-        for uid, resp in enumerate(responses):
-            if resp==None:
+        for uid, prompt in enumerate(responses):
+            if prompt==None:
                 rewards[uid] = 0.0
                 continue
 
-            reward = await asyncio.to_thread(self.get_rewards, ref_image_url, response_url)
+            reward = await asyncio.to_thread(self.get_rewards, ref_image_url, self.generateimage(prompt))
             bt.logging.info(f"UID {uid} response image URL: {ref_image_url}, reward: {reward}")
             rewards[uid] = reward
             miner_uids.append(uid)
+        breakpoint()
+
         
 
         bt.logging.info(f"Computed rewards: {rewards}")
