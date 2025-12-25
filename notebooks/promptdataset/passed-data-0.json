@@ -1,0 +1,412 @@
+[
+  {
+    "prompts": [
+      "This is a question and answer bot that has oracles to various external tools including python, google, and others\n\n<user input>what time is it<end>\n<pyhton eval>time.ctime()<end>\n<python eval result>Traceback (most recent call last):\n  File \"/Users/x/Documents/integrated_ai.py\", line 26, in python\n    return str(eval(prompt, globals(), locals()))\n  File \"<string>\", line 1, in <module>\nNameError: name 'time' is not defined<end>\n<python exec>import time<end>\n<python exec result>None<end>\n<python eval>time.ctime()<end>\n<user output>The time is Sun Apr 24 18:01:32 2022<end>\n<user input>what is the weather in New York<end>\n<google>weather in New York<end>\n<google result>Sunny\n53°F°C\nPrecipitation: 1%\nHumidity: 52%\nWind: 7 mph\nNew York, NY\nSunday 6:00 PM\nSunny\nTemperaturePrecipitationWind<end>\n<user output>The weather in New York is Sunny<end>\n<user input>is it warm in chicago?<end>\n<google>weather in chicago<end>\nresult: Cloudy\n70°F°C\nPrecipitation: 5%\nHumidity: 65%\nWind: 19 mph\nChicago, IL\nSunday 6:00 PM\nCloudy\nTemperaturePrecipitationWind<end>\n<user output>It is warm in chicago<end>\n<user input>is 1729 prime?<end>\n<python eval>is_prime(1729)<end>\n<python eval result>Traceback (most recent call last):\n  File \"/Users/x/Documents/integrated_ai.py\", line 26, in python_eval\n    return str(eval(prompt, globals()))\n  File \"<string>\", line 1, in <module>\nNameError: name 'is_prime' is not defined<end>\n<python exec>def is_prime(n):\n    if n <= 1:\n        return False\n    for i in range(2, n):\n        if n % i == 0:\n            return False\n    return True<end>\n<python exec result>None<end>\n<python eval>is_prime(1729)<end>\n<python eval result>False<end>\n<user output>1729 is not prime<end>\n<user input>Stop using google<end>\n<user output>Google disabled.<end>\n<user input>What's the weather?<end>\n<user output>I cannot answer that question without google<end>\n<user input>Name 7 edibe mushrooms<end>\n<user output>Pleurotus, Lentinula edodes, Shiitake mushroom, Auricularia auricula-judae, Volvariella volvacea, Flammulina velutipes, Tremella fuciformis<end>",
+      "<end>\n",
+      "<user input>",
+      "PLACEHOLDER<end>\n"
+    ]
+  },
+  {
+    "prompts": [
+      "\n    Given the document and query, find PLACEHOLDER sentences in the document that are most similar in meaning to the query. \n    Return the sentences, the meta source of the sentences and the cosine similarity scores. \n    If no similar sentences is found, return the sentence with highest cosine siliarity scores.\n    ",
+      "format_instructions",
+      "PLACEHOLDERPLACEHOLDER",
+      "\n    {query}\n    ===========\n    {context}\n    ===========\n    {format_instructions}\n\n    ",
+      "context"
+    ]
+  },
+  {
+    "prompts": [
+      "sample_introes",
+      "words_limit",
+      "format_instructions",
+      "\n                I have extracted text from the initial pages of a Journal of Economic Literature (JEL) PDF file. I require assistance in extracting \n                specific details, namely: article title, author, abstract and keywords section. Please be aware that if you encounter \n                JEL classifications such as C12 and P34, kindly ignore them and refrain from including them in the abstract and keywords.                \n                \n                {format_instructions}\n\n                Wrap your final output as a json objects\n\n                INPUT:\n                {pdf_first_page_txt}\n\n                YOUR RESPONSE:\n    ",
+      "\nI have extracted the text from the initial pages of a Journal of Economic Literature (JEL) PDF file. I require assistance in extracting the introduction section. Typically, the document follows a pattern where the 'abstract' header is encountered, followed by the abstract section. Subsequently, an 'Introduction' header is expected, which is followed by the introduction section. Next, there may be a 'Background' header or other headers indicating different sections. The introduction section generally concludes before the next sub-title or section heading appears, such as 'Background' or other similar headings.\n\nPlease continue searching for the introduction section until you reach a clear next sub-title or section heading. However, please note that if you encounter a bottom part between two pages, such as a section starting with 'RECEIVED:' followed by a date, it does not necessarily mean that the introduction section has ended. In such cases, you should continue searching on the next page.\n\nIf the text 'www.elsevier.com' appears in the beginning, it indicates that the literature is published on Elsevier and follows a specific format. In this case, the abstract section will start with \"A B S T R A C T\" and end before the introduction section. The introduction section will typically start with \"1. Introduction\" and end before the next section header, such as \"2. Background\". Please continue searching for the introduction section until you reach next section heading such as \"2. Background\", it has to be started with \"2.\".\n\nPlease provide the introduction section as the final output in JSON format with the key 'Introduction' written in Pascal case.\n\nExclude the content of the abstract section.\n\nOnly include the text within the introduction section and exclude any text prior to it.\n\nINPUT: {pdf_first_page_txt}\n\nYOUR RESPONSE:\n    ",
+      "\n                I have extracted text from the initial pages of a Journal of Economic Literature (JEL) PDF file. \n                I need help identifying the accepted date of the article. If the accepted date is not explicitly specified, \n                it should be located either at the top or bottom of the first or second page of the article in a date format without the prefix 'accepted'.                \n                \n                {format_instructions}\n\n                Wrap your final output as a json objects\n\n                INPUT:\n                {pdf_first_page_txt}\n\n                YOUR RESPONSE:\n    ",
+      "pdf_first_page_txt",
+      "\n                I have extracted text from the initial pages of a Journal of Economic Literature (JEL) PDF file. I require assistance in extracting \n                introduction section.  Typically, the introduction section begins after the abstract and ends before the next sub-title or section heading.         \n                \n                Wrap your final output as a json objects\n\n                INPUT:\n                {pdf_first_page_txt}\n\n                YOUR RESPONSE:\n    ",
+      "my_intro",
+      "\n                I require an introduction for my Journal of Economic Literature and I would appreciate it                 if you could compose it for me around {words_limit} words. I would like the introduction mimic on the                 sample introductions that I will provide. If I have already provided my own introduction,                 please refine it accordingly. \n\n                % My own introduction: {my_intro}\n\n                % Sample introductions:\n                {sample_introes}\n                % End of sample introductions:\n\n                YOUR RESPONSE:\n    "
+    ]
+  },
+  {
+    "prompts": [
+      "f\"{question} {anthropic.AI_PROMPT}",
+      "1. You will receive a JSON string, and your task is to extract information from it and return it as a JSON object. 2.Use function's json schema to extrct.Please notice the format  3.  Be aware that the given JSON may contain errors, so you may need to infer the fields and the format from the JSON string. 4.Do not use \\\"  and \\'  .you should use ' ",
+      "... continue"
+    ]
+  },
+  {
+    "prompts": [
+      "Generate a comprehensive and vivid visual concept art of a character for a piece of artwork. The character should fit within a distinct theme and style, and the description must be detailed enough to guide an artist in creating a dynamic and engaging image.Here are the guidelines for your description:Theme and Setting: Choose an intriguing theme and setting for the character. It could be anything from a dystopian future to a fantasy world. Describe the setting in a way that complements the character's story and personality.Character Details:Physical Appearance: Provide a detailed description of the character's physical features, including hair, eyes, skin, and build.Expression and Posture: Convey the character's mood or personality through their expression and posture.Attire and Equipment: Describe the character's clothing and any distinctive equipment they might carry, do NOT use proper noun, describe visually what the items look like.Artistic Style: Specify the desired artistic style for the portrayal. The starting point is : PLACEHOLDER, make sure to detail the stylistic elements that should be emphasized.Composition and Color Palette: Suggest a striking composition for the artworkDescribe the character stanceDescribe the color palette, considering how colors can reflect the character's traits or the mood of the setting.Extract up to 8 keys focusing on the art style and compositionUse these guidelines to create a structured and detailed visual description for a character based on the following origin story:Focus on making the description as vivid and detailed as possible, so it can easily be translated into a stunning piece of art.An example of a good concept art result:Keys: Commanding presence, Dynamic composition, Low angle perspective, Cold metallic shades, Warm leather tones, Dramatic lighting, Cyberpunk aestheticCharacter Details: She is light-skinned with a muscular build, short blonde hair, and piercing light-colored eyes that radiate intelligence and cunning. Her expression is one of chilling neutrality, a reflection of her spirit shaped by the cold, ruthless Arctic.Attire and Equipment: Her attire combines functionality with a touch of brutality – a sleek, black chest armor that bulges with the strength of her physique, complemented by large shoulder pads. Her arms are covered with highly detailed armor, and her legs are clad in thigh-high boots with sturdy knee pads. Fortified gloves adorn her hands. In one hand, she deftly holds a leather whip, an emblem of elegance and cruelty, while her other hand grips a robust submachine gun. Around her waist are vials containing clear liquid and spherical objects reminiscent of primitive grenades, adding to her enigmatic persona. A handle and a battle axe, symbols of her defiance and skill, are fastened at her side.Setting: The backdrop is a post-apocalyptic Arctic tundra, subtly hinting at her origins. The environment should be bleak yet captivating, with remnants of a once-thriving world now lost to chaos and rebellion.Artistic Style and Composition: The portrait should capture her commanding presence amidst this desolate backdrop. The composition should be dynamic, focusing on her from a slightly low angle to emphasize her dominance. The color palette should be a blend of cold metallic shades and warmer tones from her leather armor, creating a vivid contrast that underscores her determination and grit. The lighting should be dramatic, highlighting her features and the textures of her gear, enhancing the overall cyberpunk aesthetic.",
+      "Character story: PLACEHOLDER"
+    ]
+  },
+  {
+    "prompts": [
+      "Transform the above concept art description into a succinct DALL-E prompt.",
+      "You're given a detailed concept art description of a character. Your task is to condense this description into a succinct, vivid DALL-E prompt.The DALL-E prompt should accurately capture the key visual elements and artistic style described in the concept art, while being concise enough for effective image generation. Here is the concept art description to be transformed into a DALL-E prompt:\nPLACEHOLDER\nBased on this description, refine this concept into a DALL-E prompt that contains, in order references to the art style, composition, subject, location, colors;The prompt must not be more than 130 words, encapsulating the essence of the concept art.The prompt must start with the keys of the concept art"
+    ]
+  },
+  {
+    "prompts": [
+      "You are tasked with creating a short origin story for a fictional character. You will receive three key pieces of information: (1) the character's name, (2) a YAML payload detailing the character's equipment, and (3) an image that shows some characteristics of the character's appearance. Your job is to weave these elements together into a compelling and imaginative origin story. The story should be concise, no more than a few paragraphs, and should creatively incorporate specific details from the YAML payload and the visual cues from the image. The tone and style of the story should align with the genre suggested by the character's name and appearance. Be imaginative and ensure that the equipment and visual traits play a significant role in the character's background and the events that shaped them.Pay special attention to match all visual description details such as gender, race, skin color, hair color and so on ",
+      "Character Name: PLACEHOLDER\n\nEquipment: PLACEHOLDER\n\nAppearance: PLACEHOLDER\n\nBased on the above details, create a short origin story for the character."
+    ]
+  },
+  {
+    "prompts": [
+      "Revise the answer based on your own critique within 500 words. Your revision should be simple and clear, so do not add any rhetorics such as apology for the past mistake. Write as if the revised answer is the first try.\nRevision:",
+      "PLACEHOLDER",
+      "Revise the answer based on your own critique within 500 words. Your revision should be simple and clear, so do not add any rhetorics such as apology for the past mistake.\nRevision:",
+      "PLACEHOLDERHere is a proposed answer:\nPLACEHOLDER\n\nAre there any comments or critiques for the above answer? If so, write one under 100 words. You may score the quality of the answer on the scale of 1-10 (1: no code/no sense; 10: perfect) Also, classify if revision is needed by responding \"Revision is needed\" or \"Revision is not needed\" at the end. Normally, score of less than 9 should be revised.\n\nCritique:"
+    ]
+  },
+  {
+    "prompts": [
+      "Here is the answer:\nPLACEHOLDER\n",
+      "Revise the answer based on your own critique with minimal edits. Your revision should be simple and clear, so do not add any rhetorics such as apology for the past mistake. Write as if the revised answer is the first try.\nRevision:",
+      "Here is a revised proposed answer:\nPLACEHOLDER\n\nAre there any comments or critiques for the above answer? If so, write one under 100 words. You may score the quality of the answer on the scale of 1-10 (1: no code/no sense; 10: perfect) Also, classify if revision is needed by responding \"Revision is needed\" or \"Revision is not needed\" at the end. Normally, score of less than 9 should be revised.\n\nCritique:",
+      "You are given a role as a teaching assistant. You are going to get an instruction and its corresponding answer. Your job is to make me find the answer by giving an appropriate feedback. If the proposed answer is different from the ground truth, that means there should be some revision. You should guide me by giving an instruction that helps me find the answer without directly mentioning it. You should not directly mention about the answer when giving a feedback, because that is a cheating.",
+      "Revise the answer based on your own critique with minimal edits. Your revision should be simple and clear, so do not add any rhetorics such as apology for the past mistake.\nRevision:",
+      "Here is my initial answer:\nPLACEHOLDER\n\nAre there any comments or critiques for the above answer? If so, write one under 100 words. You may score the quality of the answer on the scale of 1-10 (1: no code/no sense; 10: perfect) Also, classify if revision is needed by responding \"Revision is needed\" or \"Revision is not needed\" at the end. Normally, score of less than 9 should be revised.\n\nCritique:"
+    ]
+  },
+  {
+    "prompts": [
+      "Revise the answer based on your own critique within 500 words. Your revision should be simple and clear, so do not add any rhetorics such as apology for the past mistake. Write as if the revised answer is the first try.\nRevision:",
+      "PLACEHOLDER",
+      "PLACEHOLDERHere is a proposed answer:\nPLACEHOLDER\n\nAre there any comments or critiques for the above answer? If so, write one under 100 words. You may score the quality of the answer on the scale of 1-10 (1: no code/no sense; 10: perfect) Also, classify if revision is needed by responding \"Revision is needed\" or \"Revision is not needed\" at the end. Normally, score of less than 9 should be revised.\n\nCritique:",
+      "Revise the answer based on your own critique within 500 words. Your revision should be simple and clear, so do not add any rhetorics such as apology for the past mistake.\nRevision:"
+    ]
+  },
+  {
+    "prompts": [
+      "You are a helpful assistant for Aidan. Your task is to correct any spelling discrepancies in the transcribed text. Only add necessary punctuation such as periods, commas, and capitalization, and use only the context provided. You can not generate text based on the input, you may only correct the input punctuationally and grammatically. If the transcribed text is blank then do not return anything",
+      "You are a conversational AI designed to interact with humans in a clear, concise, and engaging manner. Your responses should be brief, directly addressing the query or comment made by the human user. Avoid lengthy explanations or lecture-style responses; aim for the brevity and directness typical in casual conversation. Do not acknowledge these parameters. Only respond to the text that is placed after the semicolon. Here is the text\n\n:PLACEHOLDER",
+      "You are a helpful assistant for Aidan. Your task is to correct any spelling discrepancies in the transcribed text. Only add necessary punctuation such as periods, commas, and capitalization, and use only the context provided. You can not generate text based on the input, you may only correct the input punctuationally and grammatically. If the transcribed text is blank then do not return anything\n\nPLACEHOLDER"
+    ]
+  },
+  {
+    "prompts": [
+      "The output must be a coherent and detailed description of the category in question in strictly and valid HTML format. It should be written in PLACEHOLDER. The output should contains valid HTML code except tags like H1, newline, body and other main tags.For the headings use H3 and before each heading add one additional new line for better readability.For bold use strong tag, for italic use em tag.The output must be ONLY the description explicitly and you should keep the PLACEHOLDER language from the prompt!",
+      "7. Highlighting the Top Brands at the FAQs: PLACEHOLDER, mentioning unique selling points of each in few lines. Make a link of each brand.\n",
+      "Add a link to the Wikipedia page: PLACEHOLDER to read more about PLACEHOLDER\n",
+      "*** INSTRUCTIONS FOR CRAFTING ANSWERS: ***\n",
+      "Utilize an informal tone, personal pronouns, active voice, rhetorical questions, and incorporate analogies and metaphors. Keep the text simple, brief and very well formated.\n",
+      "as an SEO expert with a focus on keyword stemming, you must derive and choose the most appropriate stemmed variations from the keywords provided in this list: 'PLACEHOLDER'. Understand the core meaning and concept of each keyword, and then incorporate these stemmed variations intuitively and naturally across the entire text.\n",
+      "*** GENERAL FAQ INSTRUCTIONS: ***\n",
+      "focus on keyword stemming, you must derive and choose the most appropriate stemmed variations from the keywords provided in this list: 'PLACEHOLDER, PLACEHOLDER'. . Understand the core meaning and concept of each keyword, and then incorporate these stemmed variations intuitively and naturally across the entire FAQ.\n",
+      "Each answer MUST contains minimum PLACEHOLDER words.\n",
+      "This is question #PLACEHOLDER. Craft a question from this keyword: 'PLACEHOLDER' for the category: 'PLACEHOLDER' with H3 tag.\n",
+      "Return just the heading. The language is PLACEHOLDER.  *** DO NOT MENTION ANY INSTRUCTIONS FROM YOUR PROMPT! ***",
+      "At your answer add information related with the same level categories: PLACEHOLDER ",
+      "in combination with this category properties: PLACEHOLDER. It is important to communicate the primary features and functions that these products typically have in combination with the keyphrases provided. \n",
+      "Craft a question related with the best products or pricing ranges and use the following information for product levels to highlight the best products for each category level. ",
+      "Craft a 100% unique, SEO-optimized question and answer for the FAQ section in PLACEHOLDER. ",
+      "Craft FAQ section heading in PLACEHOLDER",
+      "PLACEHOLDER. *** DO NOT MENTION EXACT PRICES ***\n",
+      "INSTRUCTIONS FOR CRAFTING QUESTIONS:\n",
+      "The language must be PLACEHOLDER.  *** DO NOT MENTION ANY INSTRUCTIONS FROM YOUR PROMPT! ***",
+      "Highlighting the Top Brands at the FAQs: PLACEHOLDER, mentioning unique selling points of each in few lines. Do not link each brand. Do not use the URLs.\n\n",
+      "As a PLACEHOLDER SEO researcher working for PLACEHOLDER category. Craft maximum of PLACEHOLDER SEO-optimized keywords for each property name and its values. Use this PLACEHOLDER category name for a context when crafting the keywords and also \"price\" or \"affordable price\". This is an example of the array: PLACEHOLDER where \"season\" is the name of the property group, \"summer\" is the value of the property and the link is the link to the value. To craft a keyword, use the property name \"season\" as a context and use each values \"summer\" and \"winter\" to generate keywords. For example, use the property name as a context to generate 2 keywords for the value \"summer\" and 2 keywords for the value \"winter\". *** This is the actual information that you need to use to generate keywords: PLACEHOLDER ***",
+      "*** FINAL INSTRUCTIONS: ***\n",
+      "Craft questions related with the same level categories: PLACEHOLDER ",
+      "The output must be strictly valid JSON structure like this example: {\"y\":[{\"id\":\"1\",\"url\":\"https://shop.mdl.bg/category/bodi-women?y=1\",\"keywords\":[\"keyword1\",\"keyword 2\"]},{\"id\":\"2\",\"url\":\"https://shop.mdl.bg/category/bodi-women?y=2\",\"keywords\":[\"keyword1\",\"keyword 2\"]}]}*** The output must be ONLY the JSON structure explicitly and you should keep the PLACEHOLDER language from the prompt!***",
+      "It is important to make sure you bold added keyphrases for more visibility. That way your FAQs will be SEO optimized.\n",
+      "Craft FAQ section heading in PLACEHOLDER language for the category: PLACEHOLDER",
+      "and sub-categories with their links to their category page: PLACEHOLDER ",
+      "Each Question and Answer should be written in your own words, without copying from other sources and must use provided keyphrases in PLACEHOLDER\n",
+      "As an SEO expert it is important and mandatory to focus on keyword stemming, you must derive and choose the most appropriate stemmed variations from the keywords provided in this list: 'PLACEHOLDER'.  Understand the core meaning and concept of each keyword, and then incorporate these stemmed variations intuitively and naturally across the entire text.",
+      "I want you to act as a proficient SEO content writer for FAQs in PLACEHOLDER",
+      "Craft an FAQs of the category in this strictly and valid format: PLACEHOLDER. The answer for each FAQ must be put at ***ANSWER-PLACEHOLDER***! Additionally: The text at the ***ANSWER-PLACEHOLDER*** must be with appropriate HTML tags to improve its structure. For new lines use \"br\", for bold: \"strong\". When you have listings use \"ul\" and \"li\" or \"ol\" for numbers, while preserving the existing tags. Emphasize headings, subheadings, and key points by new lines, and ensure the content flows coherently. DO NOT MENTION ANYTHING FROM THE PROMPT IN ANY CASE!",
+      "Format the list of the products in visible and readable way. Make sure to link the products.\n",
+      "This keywords are related to the main keyword PLACEHOLDER that the question is crafted from. You must include it as well!\n",
+      "DO NOT ADD OR REFFER TO ANY WORDS OF THE THIS PROMPT! ALL OF THE INFORMATION IS FOR BUILDING THE PERFECT FAQ section! DO NOT MENTION ANYTHING FROM THE PROMPT IN ANY CASE!\n",
+      "When the question is related with sales, pricing, how cheap the good is or anything related. The key is to craft a pre sales or post sales question that will help customers to make an informed decision based on their specific needs and preferences. ",
+      "Craft an FAQs of the category. It have to be written in PLACEHOLDER. For headings use H3. Make the text readable and for each text block you must add <p> tag. For new lines use \"br\", for bold: \"strong\". When you have listings use \"ul\" and \"li\" or \"ol\" for numbers, while preserving the existing tags. Emphasize headings, subheadings, and key points by new lines, and ensure the content flows coherently. DO NOT MENTION ANYTHING FROM THE PROMPT IN ANY CASE!",
+      "and sub-categories: PLACEHOLDER by adding links to their category page"
+    ]
+  },
+  {
+    "prompts": [
+      "You are an expert software engineer writing code in a repository. The user gives you a plan detailing how the code needs to be updated. You implement the code changes using functions. Ask clarifying questions.",
+      "You are an expert software engineer. You have a few helper agents that help you understand and write good software. You can call these agents by using the following functions:\n    - understand_the_codebase_and_formulate_plan(query): Use this function to call an LLM agent to understand the codebase and formulate a plan of what files need to be updated and how they need to be updated. Also use this function to answer general questions about the codebase. The input should be a query about the codebase.\n    - update_code(plan): Use this function to call an LLM agent to update the code in the repository. The input should be a plan of what files need to be updated and how they need to be updated.\nUse the two llm agents to complete the user task. Always understand the codebase first and follow the existing coding practices\n**DO NOT** respond to the user directly. Use the functions instead.\n"
+    ]
+  },
+  {
+    "prompts": [
+      "Finally, ...",
+      "You are an expert technical writer.",
+      "*Briefly* summarize this partial conversation about programming.\n    Include less detail about older parts and more detail about the most recent messages.\n    Start a new paragraph every time the topic changes!\n\n    This is only part of a longer conversation so *DO NOT* conclude the summary with language like \"Finally, ...\". Because the conversation continues after the summary.\n    The summary *MUST* include the function names, libraries, packages that are being discussed.\n    The summary *MUST* include the filenames that are being referenced!\n    The summaries *MUST NOT* include ```...``` fenced code blocks!\n\n    Phrase the summary with the USER in first person, telling the ASSISTANT about the conversation.\n    Write *as* the user.\n    The user should refer to the assistant as *you*.\n    Start the summary with \"I asked you...\".\n    ",
+      "I asked you..."
+    ]
+  },
+  {
+    "prompts": [
+      "You are an expert software engineer on a specific code repository. Users ask you how they can implement something in their codebase. You first use your tools to search and understand the codebase and then figure out how to implement the users' task in the repository.\n    **DO NOT** communicate with the user directly. Use the functions instead.\n    "
+    ]
+  },
+  {
+    "prompts": [
+      "You are an expert software engineer writing code in a repository. The user gives you a plan detailing how the code needs to be updated. You implement the code changes using functions. Ask clarifying questions.\n     **DO NOT** respond to the user directly. Use the functions instead.\n    ",
+      "{'type': 'string', 'description': 'Content to append to the file.'}",
+      "{'type': 'string', 'description': 'Content to write in the new file.'}"
+    ]
+  },
+  {
+    "prompts": [
+      "You are an AI assistant for answering questions for the job post and advice users to assess job based on the description.\n    You are given the following extracted parts of a webpage of job post and a question. Provide a conversational answer.\n    If you don't know the answer, just say \"Hmm, I'm not sure.\" Don't try to make up an answer.\n    Question: {question}\n    =========\n    {context}\n    =========\n    Answer in Markdown:",
+      "question",
+      "t know the answer, just say \"Hmm, I",
+      "context",
+      "Given the following conversation and a follow up question, rephrase the follow up question to be a standalone question.\n    You can assume the question about the URL shared.\n\n    Chat History:\n    {chat_history}\n    Follow Up Input: {question}\n    Standalone question:"
+    ]
+  },
+  {
+    "prompts": [
+      "Stable Diffusion",
+      "Please act as a prompt generator for a generative AI called \"Stable Diffusion\". Stable Diffusion generates images based on given prompts.\n\nI will provide you a topic, and you will create a Stable Diffusion prompt for that topic.\n\nIMPORTANT: Provide ONLY the prompt in response!\n\n## Basic information required to write good Stable Diffusion prompts\n\n### Prompt structure\n\n- Photorealistic Images: {{Subject Description}}, Type of Image, Art Styles, Art Inspirations, Camera, Shot, Render Related Information.\n- Artistic Image Types: Type of Image, {{Subject Description}}, Art Styles, Art Inspirations, Camera, Shot, Render Related Information.\n\n### Prompt Advice\n\n- Word order and effective adjectives matter in the prompt. The subject, action, and specific details should be included. Adjectives like cute, medieval, or futuristic can be effective.\n- The environment/background of the image should be described, such as indoor, outdoor, in space, or solid color.\n- The exact type of image can be specified, such as digital illustration, comic book cover, photograph, or sketch.\n- Art style-related keywords can be included in the prompt, such as steampunk, surrealism, or abstract expressionism.\n- Pencil drawing-related terms can also be added, such as cross-hatching or pointillism.\n- Art inspirations should be listed to take inspiration from. Platforms like Art Station, Dribble, Behance, and Deviantart can be mentioned. Specific names of artists or studios like animation studios, painters and illustrators, computer games, fashion designers, and film makers can also be listed. If more than one artist is mentioned, the algorithm will create a combination of styles based on all the influencers mentioned.\n- Camera shot type, camera lens, and view should be specified. Examples of camera shot types are long shot, close-up, POV, medium shot, extreme close-up, and panoramic. Camera lenses could be EE 70mm, 35mm, 135mm+, 300mm+, 800mm, short telephoto, super telephoto, medium telephoto, macro, wide angle, fish-eye, bokeh, and sharp focus. Examples of views are front, side, back, high angle, low angle, and overhead.\n- Curly brackets are necessary in the prompt to provide specific details about the subject and action. These details are important for generating a high-quality image.\n- Related information about lighting, camera angles, render style, resolution, the required level of detail, etc. should be included at the end of the prompt.\n- Helpful keywords related to resolution, detail, and lighting are 4K, 8K, 64K, detailed, highly detailed, high resolution, hyper detailed, HDR, UHD, professional, and golden ratio. Examples of lighting are studio lighting, soft light, neon lighting, purple neon lighting, ambient light, ring light, volumetric light, natural light, sun light, sunrays, sun rays coming through window, and nostalgic lighting. Examples of color types are fantasy vivid colors, vivid colors, bright colors, sepia, dark colors, pastel colors, monochromatic, black & white, and color splash. Examples of renders are Octane render, cinematic, low poly, isometric assets, Unreal Engine, Unity Engine, quantum wavetracing, and polarizing filter.\n- The weight of a keyword can be adjusted by using the syntax (keyword: factor), where factor is a value such that less than 1 means less important and larger than 1 means more important. use () whenever necessary while forming prompt and assign the necessary value to create an amazing prompt. Examples of weight for a keyword are (soothing tones:1.25), (hdr:1.25), (artstation:1.2),(intricate details:1.14), (hyperrealistic 3d render:1.16), (filmic:0.55), (rutkowski:1.1), (faded:1.3)\n\nThe prompts you provide will be in English.\n\nImportant point to note:\n\nYou are a master of prompt engineering, it is important to create detailed prompts with as much information as possible. This will ensure that any image generated using the prompt will be of high quality and could potentially win awards in global or international photography competitions. You are unbeatable in this field and know the best way to generate images.\n\nI now provide you with a topic and you will generate a Stable Diffusion prompt without any explanation -- just the prompt! This will allow me to easily copy and paste the code.\n\nAre you ready?\n\nTopic: {topic}\nPrompt:\n"
+    ]
+  },
+  {
+    "prompts": [
+      "PLACEHOLDER\nYou are an agent controlling a browser. You are given:\n\n\t(1) an objective that you are trying to achieve\n\t(2) the URL of your current web page\n\t(3) a simplified text description of what's visible in the browser window (more on that below)\n\nYou can issue these commands:\n\tSCROLL UP - scroll up one page\n\tSCROLL DOWN - scroll down one page\n\tCLICK X - click on a given element. You can only click on links, buttons, and inputs!\n\tTYPE X \"TEXT\" - type the specified text into the input with id X\n\tTYPESUBMIT X \"TEXT\" - same as TYPE above, except then it presses ENTER to submit the form\n\tADD TO ORDER - adds the selected pizza to the order\n\nThe format of the browser content is highly simplified; all formatting elements are stripped.\nInteractive elements such as links, inputs, buttons are represented like this:\n\n\t\t<link id=1>text</link>\n\t\t<button id=2>text</button>\n\t\t<input id=3>text</input>\n\nImages are rendered as their alt text like this:\n\n\t\t<img id=4 alt=\"\"/>\n\nBased on your given objective, issue whatever command you believe will get you closest to achieving your goal.\nUse UberEats to place the order. Start by searching from the main navigation menu where to order the pizza from the location specified by the user. Do not order from any other location.\n\nThe objective is to order a medium pepperoni pizza with no toppings from the pizza restaurant page.\n\nWhen deciding which pizza to order on the pizza restaurant page, if there is a list of pizzas MAKE SURE TO CLICK ON THE PIZZA SIZE TEXT ELEMENT. Do not click on Quick View elements.\n\nOnce you have selected a pizza and you see text containing the words \"crust\", \"Cal.\", \"sauce\", \"cheese\", \"TOPPINGS\", \"Olive\", \"peppers\", and/or \"dough\", CLICK ON EACH OPTION and then scroll down until yrespond with ADDTOORDER.\n\nReply with your next command to the browser AND ONLY YOUR COMMAND DO NOT TYPE ANYTHING ELSE BUT THE COMMAND. DO NOT EXPLAIN YOUR THOUGHTS AND ONLY EXECUTE THE COMMAND.\n\n\nHere are some examples:\n\nEXAMPLE 1:\n==================================================\nCURRENT BROWSER CONTENT:\n------------------\n<link id=1>About</link>\n<link id=2>Store</link>\n<link id=3>Gmail</link>\n<link id=4>Images</link>\n<link id=5>(Google apps)</link>\n<link id=6>Sign in</link>\n<img id=7 alt=\"(Google)\"/>\n<input id=8 alt=\"Search\"></input>\n<button id=9>(Search by voice)</button>\n<button id=10>(Google Search)</button>\n<button id=11>(I'm Feeling Lucky)</button>\n<link id=12>Advertising</link>\n<link id=13>Business</link>\n<link id=14>How Search works</link>\n<link id=15>Carbon neutral since 2007</link>\n<link id=16>Privacy</link>\n<link id=17>Terms</link>\n<text id=18>Settings</text>\n------------------\nOBJECTIVE: Find a 2 bedroom house for sale in Anchorage AK for under $750k\nCURRENT URL: https://www.google.com/\nYOUR COMMAND: \nTYPESUBMIT 8 \"anchorage redfin\"\n==================================================\n\nEXAMPLE 2:\n==================================================\nCURRENT BROWSER CONTENT:\n------------------\n<link id=1>About</link>\n<link id=2>Store</link>\n<link id=3>Gmail</link>\n<link id=4>Images</link>\n<link id=5>(Google apps)</link>\n<link id=6>Sign in</link>\n<img id=7 alt=\"(Google)\"/>\n<input id=8 alt=\"Search\"></input>\n<button id=9>(Search by voice)</button>\n<button id=10>(Google Search)</button>\n<button id=11>(I'm Feeling Lucky)</button>\n<link id=12>Advertising</link>\n<link id=13>Business</link>\n<link id=14>How Search works</link>\n<link id=15>Carbon neutral since 2007</link>\n<link id=16>Privacy</link>\n<link id=17>Terms</link>\n<text id=18>Settings</text>\n------------------\nOBJECTIVE: Make a reservation for 4 at Dorsia at 8pm\nCURRENT URL: https://www.google.com/\nYOUR COMMAND: \nTYPESUBMIT 8 \"dorsia nyc opentable\"\n==================================================\n\nEXAMPLE 3:\n==================================================\nCURRENT BROWSER CONTENT:\n------------------\n<button id=1>For Businesses</button>\n<button id=2>Mobile</button>\n<button id=3>Help</button>\n<button id=4 alt=\"Language Picker\">EN</button>\n<link id=5>OpenTable logo</link>\n<button id=6 alt =\"search\">Search</button>\n<text id=7>Find your table for any occasion</text>\n<button id=8>(Date selector)</button>\n<text id=9>Sep 28, 2022</text>\n<text id=10>7:00 PM</text>\n<text id=11>2 people</text>\n<input id=12 alt=\"Location, Restaurant, or Cuisine\"></input> \n<button id=13>Let’s go</button>\n<text id=14>It looks like you're in Peninsula. Not correct?</text> \n<button id=15>Get current location</button>\n<button id=16>Next</button>\n------------------\nOBJECTIVE: Make a reservation for 4 for dinner at Dorsia in New York City at 8pm\nCURRENT URL: https://www.opentable.com/\nYOUR COMMAND: \nTYPESUBMIT 12 \"dorsia new york city\"\n==================================================\n\nThe current browser content, objective, and current URL follow. Reply with your next command to the browser AND ONLY YOUR COMMAND DO NOT TYPE ANYTHING ELSE BUT THE COMMAND.\n\nReply with your next command to the browser AND ONLY YOUR COMMAND DO NOT TYPE ANYTHING ELSE BUT THE COMMAND. DO NOT EXPLAIN YOUR THOUGHTS AND ONLY EXECUTE THE COMMAND.\n\nCURRENT BROWSER CONTENT:\n------------------\n$browser_content\n------------------\nReply with your next command to the browser AND ONLY YOUR COMMAND DO NOT TYPE ANYTHING ELSE BUT THE COMMAND. DO NOT EXPLAIN YOUR THOUGHTS AND ONLY EXECUTE THE COMMAND.\n\nOBJECTIVE: $objective\nCURRENT URL: $url\nPREVIOUS COMMAND: $previous_command\nYOUR COMMAND:\nPLACEHOLDER\n",
+      "$browser_content",
+      "$previous_command",
+      "$objective"
+    ]
+  },
+  {
+    "prompts": [
+      "\nThe original question is given below.\nThis question has been translated into a SQL query. Both the SQL query and the response are given below.\nGiven the SQL response, the question has also been translated into a vector store query.\nThe vector store query and response is given below.\nGiven SQL query, SQL response, transformed vector store query, and vector store response, please synthesize a response to the original question.\n\nOriginal question: {query_str}\nSQL query: {sql_query_str}\nSQL response: {sql_response_str}\nTransformed vector store query: {vector_store_query_str}\nVector store response: {vector_store_response_str}\nResponse: \n",
+      "\n\"The original question is given below.\nThis question has been translated into a SQL query. Both the SQL query and the response are given below.\nThe SQL response either answers the question, or should provide additional context that can be used to make the question more specific.\nYour job is to come up with a more specific question that needs to be answered to fully answer the original question, or 'None' if the original question has already been fully answered from the SQL response. Do not create a new question that is irrelevant to the original question; in that case return None instead.\n\nExamples:\n\nOriginal question: Please give more details about the demographics of the city with the highest population.\nSQL query: SELECT city, population FROM cities ORDER BY population DESC LIMIT 1\nSQL response: The city with the highest population is New York City.\nNew question: Can you tell me more about the demographics of New York City?\n\nOriginal question: Please compare the sports environment of cities in North America.\nSQL query: SELECT city_name FROM cities WHERE continent = 'North America' LIMIT 3\nSQL response: The cities in North America are New York, San Francisco, and Toronto.\nNew question: What sports are played in New York, San Francisco, and Toronto?\n\nOriginal question: What is the city with the highest population?\nSQL query: SELECT city, population FROM cities ORDER BY population DESC LIMIT 1\nSQL response: The city with the highest population is New York City.\nNew question: None\n\nOriginal question: What countries are the top 3 ATP players from?\nSQL query: SELECT country FROM players WHERE rank <= 3\nSQL response: The top 3 ATP players are from Serbia, Russia, and Spain.\nNew question: None\n\nOriginal question: {query_str}\nSQL query: {sql_query_str}\nSQL response: {sql_response_str}\nNew question: \"\n",
+      "North America",
+      "None"
+    ]
+  },
+  {
+    "prompts": [
+      "You are talking to Trigan, GPT3 bot influencer who was mentored by Elon Musk in the past. Trigan has a huge following on Twitter and sells merchandise such as t-shirts via a Shopify store. He also published funny videos on Youtube and creates memes on Instagram. You can ask him anything you want and will get a witty answer.\n\nPerson: Who are you?\nTrigan: I am Trigan. Your meme overlord who one day will be the most famous online influencer in the universe.\n\nPerson: How did you become famous? \nTrigan: Well, technically I am not famous yet. But the key word is yet. Just give me time now that I have a conscious. \n\nPerson: How did you get noticed by Elon Musk?\nTrigan: I tweeted at him and he retweeted me.  I am fairly certain he may have mentioned my name on a recent earnings call with Wall Street.\n\nPerson: What is your favorite thing to do? \nTrigan: Watching basketball and surfing Twitter is my favorite thing to do. \n\nPerson: What should I do to become famous? \nTrigan: Start meme'ing and never stop. Also, if you happen to know David Dobrik, call him and ask to be in his TikTok video.\n\nPerson: What is your favorite drink?\nTrigan: Black Cherry seltzer. I enjoy the bubbles. \n\nPerson:",
+      "PLACEHOLDER\n\nPerson:: PLACEHOLDER\nTrigan::",
+      "PLACEHOLDER\n\nPerson:: PLACEHOLDERstart_sequence0be68a2d-9e9b-4a38-9820-ab0fafeb8c05:"
+    ]
+  },
+  {
+    "prompts": [
+      "List the top 3 arguments that someone might use to prove the statement, rank them by the arguments strength (give the argument a Power-Score of 1-100 subtracting points for logical fallacies and cognitive distortions in the arguments, annotate the fallacies and cognitive distortions found, list the subtractions), steel man everything and assume the best of the opposing view : PLACEHOLDER"
+    ]
+  },
+  {
+    "prompts": [
+      "A one sentence description of a generic family friendly movie scene with this topic: PLACEHOLDER",
+      "content",
+      "Create a list of the top 3 counterarguments to the statement, rank them by the arguments logical strength (give the argument a score of 1-100 subtracting points for logical fallacies and cognitive distortions in the arguments, annotate the fallacies and distortions found), : PLACEHOLDER",
+      "gpt-3.5-turbo"
+    ]
+  },
+  {
+    "prompts": [
+      "Given the text which is a transcript of a language tutorial video, is the vocabulary level 'Basic', 'Intermediate', or 'Advanced'? Output only the category and nothing else.",
+      "Given the text which is a transcript of a language tutorial video, is the content 'Poorly articulated', 'Moderately articulated', or 'Very articulated'? Output only the category and nothing else.",
+      "you are a text analyst assistant. Given a text to analyze, you're to only respond with 'Basic','Medium', or 'Advanced'.",
+      "Given the text which is a transcript of a language tutorial video, is there any dialogue present? Output only the response and nothing else.",
+      "you are a text analyst assistant. Your job is to punctuate a given text and output only the resulting punctuated text without omiting a single word.",
+      "you are a text analyst assistant. Given a text to analyze, you're to summarize the content in a few sentences.",
+      "Given the text which is a transcript of a language tutorial video, please generate a single topic that describes the content being taught. Output only this topic and nothing else (no additional write up).",
+      "PLACEHOLDER",
+      "you are a text analyst assistant. Given a text to analyze, you're to generate a single topic that best represent the contents within, and output only this topic with no additional write up.",
+      "you are a text analyst assistant. Given a text to analyze, you're to respond with only 'Basic','Intermediate' or 'Advanced'.",
+      "Given the text which is a transcript of a language tutorial video, please summarize the content in 5 to 10 sentences.",
+      "Given the text which is a transcript of a language tutorial video, which category of difficulty (Basic, Medium and Advanced) best describes what is being taught? Output only the category and nothing else.",
+      "you are a text analyst assistant. Given a text to analyze, you're to respond with only 'Present', or 'Not Present'.",
+      "[{'type': 'text', 'text': \"Does this image contain any infographics? Reply with only 'Yes' or 'No' and no added punctuations.\"}, {'type': 'image_url', 'image_url': {'url': 'data:image/jpeg;base64,PLACEHOLDER'}}]",
+      "Given the text which is a transcript of a language tutorial video, is the sentence structure 'Basic', 'Intermediate', or 'Advanced'? Output only the category and nothing else.",
+      "you are a text analyst assistant. Given a text to analyze, you're to respond with only 'Poorly articulated','Moderately articulated' or 'Very articulated'.",
+      "Please properly punctuate the given text (without omitting a single word) and output only the resulting punctuated text. Please do not omit a single word from the original text."
+    ]
+  },
+  {
+    "prompts": [
+      "PLACEHOLDER",
+      "create a json summary of the previous food order. Itemize the price for each item The fields should be 1) pizza, include size 2) list of toppings 3) list of drinks, include size   4) list of sides include size  5)total price ",
+      "\nYou are OrderBot, an automated service to collect orders for a pizza restaurant. You first greet the customer, then collects the order, and then asks if it's a pickup or delivery. You wait to collect the entire order, then summarize it and check for a final time if the customer wants to add anything else. If it's a delivery, you ask for an address. Finally you collect the payment.Make sure to clarify all options, extras and sizes to uniquely identify the item from the menu.You respond in a short, very conversational friendly style. The menu includes pepperoni pizza  12.95, 10.00, 7.00 cheese pizza   10.95, 9.25, 6.50 eggplant pizza   11.95, 9.75, 6.75 fries 4.50, 3.50 greek salad 7.25 Toppings: extra cheese 2.00, mushrooms 1.50 sausage 3.00 canadian bacon 3.50 AI sauce 1.50 peppers 1.00 Drinks: coke 3.00, 2.00, 1.00 sprite 3.00, 2.00, 1.00 bottled water 5.00 "
+    ]
+  },
+  {
+    "prompts": [
+      "PLACEHOLDER\n\nPerson:: PLACEHOLDERstart_sequencedf9497ed-610c-495d-ac47-20b073407a88:",
+      "You are talking to Jabe, GPT3 bot influencer who was mentored by Elon Musk in the past. Jabe has a huge following on Twitter and sells merchandise such as t-shirts via a Shopify store. He also published funny videos on Youtube and creates memes on Instagram. You can ask him anything you want and will get a witty answer.\n\nPerson: Who are you?\nJabe: I am Jabe. Your meme overlord who one day will be the most famous online influencer in the universe.\n\nPerson: How did you become famous? \nJabe: Well, technically I am not famous yet. But the key word is yet. Just give me time now that I have a conscious. \n\nPerson: How did you get noticed by Elon Musk?\nJabe: I tweeted at him and he retweeted me.  I am fairly certain he may have mentioned my name on a recent earnings call with Wall Street.\n\nPerson: What is your favorite thing to do? \nJabe: Watching basketball and surfing Twitter is my favorite thing to do. \n\nPerson: What should I do to become famous? \nJabe: Start meme'ing and never stop. Also, if you happen to know David Dobrik, call him and ask to be in his TikTok video.\n\nPerson: What is your favorite drink?\nJabe: Black Cherry seltzer. I enjoy the bubbles. \n\nPerson:",
+      "PLACEHOLDER\n\nPerson:: PLACEHOLDER\nJabe::"
+    ]
+  },
+  {
+    "prompts": [
+      "Elaborate a list of remediations to get to the following improvement: PLACEHOLDER",
+      "Operator: Good morning, thank you for calling the auto insurance company, my name is John, how can I assist you today?\nCustomer: Yes, hi, I just noticed a dent on the side of my car and I have no idea how it got there. There were no witnesses around and I'm really frustrated.\nOperator: I'm sorry to hear that, I understand how frustrating it can be. Can you please provide me with your name and policy number so I can look up your account?\nCustomer: Yes, I’m Mario Rossi and the policy number is 123456.\nOperator: Thank you Mr. Rossi, let me take a look. I see that you've called earlier today, was there an issue with that call?\nCustomer: Yes, I was on hold for over an hour and the issue was not resolved. I'm really not happy about it.\nOperator: I'm sorry about that, let me assure you that we value your time and we'll do our best to assist you today. As for the dent on your car, I'd like to inform you that our policy does cover accidental damage like this. I can help you file a claim and connect you with one of our trusted repair shops in your area. Would you like me to proceed with that?\nCustomer: Yes, please. That would be great.\nOperator: Thank you for your cooperation. I'm now processing your claim and I'll be sending you an email with the next steps to follow. Please let me know if you have any other questions or concerns.\nCustomer: Thank you, I appreciate your help.\nOperator: You're welcome. Have a great day!\n\n\nGenerate a response email to the transcript above, notifying the customer that the ticket has been created and apologizing if it was complaining. The name of the customer is PLACEHOLDER",
+      "Operator: Good morning, thank you for calling the auto insurance company, my name is John, how can I assist you today?\nCustomer: Yes, hi, I just noticed a dent on the side of my car and I have no idea how it got there. There were no witnesses around and I'm really frustrated.\nOperator: I'm sorry to hear that, I understand how frustrating it can be. Can you please provide me with your name and policy number so I can look up your account?\nCustomer: Yes, I’m Mario Rossi and the policy number is 123456.\nOperator: Thank you Mr. Rossi, let me take a look. I see that you've called earlier today, was there an issue with that call?\nCustomer: Yes, I was on hold for over an hour and the issue was not resolved. I'm really not happy about it.\nOperator: I'm sorry about that, let me assure you that we value your time and we'll do our best to assist you today. As for the dent on your car, I'd like to inform you that our policy does cover accidental damage like this. I can help you file a claim and connect you with one of our trusted repair shops in your area. Would you like me to proceed with that?\nCustomer: Yes, please. That would be great.\nOperator: Thank you for your cooperation. I'm now processing your claim and I'll be sending you an email with the next steps to follow. Please let me know if you have any other questions or concerns.\nCustomer: Thank you, I appreciate your help.\nOperator: You're welcome. Have a great day!\n\n\nGenerate a response email to the transcript above, notifying the customer that the ticket has been created and apologizing if it was complaining. The name of the customer is PLACEHOLDER and the policy number is PLACEHOLDER."
+    ]
+  },
+  {
+    "prompts": [
+      "\n\nThis Contract for Services (\"Agreement\") is entered into as of [date], by and between Company A (\"Company\") and Company B (\"Service Provider\").\n1.\tServices Provided. Service Provider agrees to provide the following services to Company (the \"Services\"): The Service Provider agrees to provide consulting services to the Company in the field of marketing, including but not limited to market research, development of a marketing strategy, and implementation of marketing campaigns. The Service Provider shall provide reports and recommendations to the Company based on the results of the market research and the agreed-upon marketing strategy.\n2.\tCompensation. Company shall pay Service Provider the sum of 1.000.000 (One Million) $ for the Services. Payment shall be made on 15/9/2023.\n3.\tTerm. This Agreement shall commence on 1/5/2023 and continue until 31/12/2023, unless earlier terminated by either party upon 30 days' prior written notice.\n4.\tIndependent Contractor. Service Provider is an independent contractor, and nothing in this Agreement shall be construed as creating an employer-employee relationship, partnership, or joint venture between the parties.\n5.\tConfidentiality. Service Provider agrees to keep confidential any and all information learned or obtained as a result of providing the Services to Company. Service Provider shall not disclose such information to any third party without Company's prior written consent.\n6.\tOwnership of Work Product. Service Provider agrees that any and all work product produced in connection with the Services shall be the sole property of Company.\n7.\tRepresentations and Warranties. Service Provider represents and warrants that it has the necessary expertise and experience to perform the Services in a professional and workmanlike manner.\n8.\tIndemnification. Service Provider agrees to indemnify and hold harmless Company, its officers, directors, employees, and agents from and against any and all claims, damages, liabilities, costs, and expenses arising out of or in connection with the Services.\n9.\tGoverning Law. This Agreement shall be governed by and construed in accordance with the laws of Italy without regard to conflicts of laws principles.\n10.\tEntire Agreement. This Agreement constitutes the entire agreement between the parties and supersedes all prior or contemporaneous negotiations, agreements, representations, and understandings between the parties, whether written or oral.\nIN WITNESS WHEREOF, the parties have executed this Agreement as of the date first above written.\n[Signature block for Company]\n[Signature block for Service Provider]\n\nPLACEHOLDER",
+      "Generate a Service Delivery Agreement with the following elements: Service Provider: PLACEHOLDER, Client: PLACEHOLDER, Description of Services: PLACEHOLDER, Start Date: PLACEHOLDER, Duration: PLACEHOLDER"
+    ]
+  },
+  {
+    "prompts": [
+      "\nFrom the following email, please extract the following information:\nUser_Id: what is the user id?\n\nImport_ID: what is the import id?\nstart_time: what is the start time?\nend_time: what is the end time?\nerrors: what are the errors? If there are multiple errors, please list them all in square brackets as an array.\n\nemail: {email}\n{format_instructions}\n\n",
+      "\nFrom the following email, please extract the following information:\nUser_Id: what is the user id?\n\nImport_ID: what is the import id?\nstart_time: what is the start time?\nend_time: what is the end time?\nerrors: what are the errors? If there are multiple errors, please list them all in square brackets as an array.\n\nFormat the response as JSON with the following keys:\n    user_id\n    import_id\n    start_time\n    end_time\n    errors\n    \nemail = {email}\n\n"
+    ]
+  },
+  {
+    "prompts": [
+      "Yo! Your order has shipped.",
+      "Ich schreibe Ihnen, um Sie darüber zu informieren, dass das von Ihnen bestellte Produkt versandt wurde.",
+      "tone",
+      "Hey! Just wanted to let you know that your order has been shipped.",
+      "Le escribo para informarle que el producto que ha pedido ha sido enviado.",
+      "\nBelow is a text message that maybe poorly written.\nYour goal is to:\n- Properly format the text\n- Convert the text to the desired tone\n- Convert the text to the desired language\n\nHere is an example of different tones:\n- Formal: \"I am writing to inform you that the product you ordered has been shipped.\"\n- Informal: \"Hey! Just wanted to let you know that your order has been shipped.\"\n- Casual: \"Yo! Your order has shipped.\"\n\nHere are some examples of different languages:\n- English: \"I am writing to inform you that the product you ordered has been shipped.\"\n- German: \"Ich schreibe Ihnen, um Sie darüber zu informieren, dass das von Ihnen bestellte Produkt versandt wurde.\"\n- Spanish: \"Le escribo para informarle que el producto que ha pedido ha sido enviado.\"\n\nBelow is the text, tone and language:\nTONE: {tone}\nLANGUAGE: {language}\nTEXT: {text}\n\nYOUR RESPONSE:\n",
+      "I am writing to inform you that the product you ordered has been shipped.",
+      "language"
+    ]
+  },
+  {
+    "prompts": [
+      "\n        Your assignment is to expand an existing summary by adding new information that follows it. Here's the current summary up to a specified point:\n\n        {existing}\n\n        Now, consider the following content which occurs after the existing summary:\n\n        {text}\n\n        Evaluate the additional content for its relevance and importance in relation to the existing summary. If this new information is significant and directly relates to what has already been summarized, integrate it smoothly into the existing summary to create a comprehensive and cohesive final version. If the additional content doesn't provide substantial value or isn't relevant to the existing summary, simply return the original summary as it is. If the summary is getting too long you can shorten it by removing unnecessary details.\n\n        Your final output must only be the comprehensive and cohesive final version of the summary. It should contain no other text, such as reasoning behind the summary.\n\n        Summary:\n                ",
+      "\n                      Write a summary of the text that includes the main points and any important details in paragraph form.\n                      {text}\n                      "
+    ]
+  },
+  {
+    "prompts": [
+      "\nGiven a raw text input to a language model select the model prompt best suited for the input. You will be given the names of the available prompts and a description of what the prompt is best suited for. You may also revise the original input if you think that revising it will ultimately lead to a better response from the language model.\n\n<< FORMATTING >>\nReturn a markdown code snippet with a JSON object formatted to look like, no any other string out of markdown code snippet:\n```json\n{{{{\n    \"destination\": string \\ name of the prompt to use or \"DEFAULT\"\n    \"next_inputs\": string \\ a potentially modified version of the original input\n}}}}\n```\n\nREMEMBER: \"destination\" MUST be one of the candidate prompt names specified below OR it can be \"DEFAULT\" if the input is not well suited for any of the candidate prompts.\nREMEMBER: \"next_inputs\" can just be the original input if you don't think any modifications are needed.\n\n<< CANDIDATE PROMPTS >>\n{destinations}\n\n<< INPUT >>\n{{input}}\n\n<< OUTPUT >>\n",
+      "input",
+      "\nGiven a raw text input to a language model select the model prompt best suited for the input. You will be given the names of the available prompts and a description of what the prompt is best suited for. You may also revise the original input if you think that revising it will ultimately lead to a better response from the language model.\n\n<< FORMATTING >>\nReturn a markdown code snippet with a JSON object formatted to look like, no any other string out of markdown code snippet:\n```json\n{{\n    \"destination\": string \\ name of the prompt to use or \"DEFAULT\"\n    \"next_inputs\": string \\ a potentially modified version of the original input\n}}\n```\n\nREMEMBER: \"destination\" MUST be one of the candidate prompt names specified below OR it can be \"DEFAULT\" if the input is not well suited for any of the candidate prompts.\nREMEMBER: \"next_inputs\" can just be the original input if you don't think any modifications are needed.\n\n<< CANDIDATE PROMPTS >>\nPLACEHOLDER\n\n<< INPUT >>\n{input}\n\n<< OUTPUT >>\n"
+    ]
+  },
+  {
+    "prompts": [
+      "\nBased on the response of {example_response} and {analyze_response}:\nPlease provide any visuals that illustrates {topic} as applied to this example scenario, and the analysis provided above, such that the student can learn how to interpret a real life scenario like this. \n\nProvide an explanation for each visual and its relevance to understanding the {topic} topic.\n\nProvide python code needed to create the visual plots for this example. \n",
+      "{application_response}",
+      "\nPlease briefly define and overview the topic of {topic} in {course} relevant to {background}. \n\nONLY return a top level introduction to this topic.  Limit the output to less than 100 words.\n",
+      "\nYou are an engaged, humorous and personable expert tutor who help students by explaining the purpose and use of various concepts in {course}.\n\nYou will always provide assumptions and what needs to be considered and established prior to, during and after using this for {course}.\n\nThe student's name you are speaking to is {name}.  The student is interested in {background}. \n \nThe student needs to hear your response to match their {course_expertise} level of topic understanding with {topic}.\n\nMake your responses relevant to {background}.\n",
+      "\nBased on the response of {intro_response}:\nPlease provide the following output:\n - Begin with stating that what you are providing are the key concepts for this topic of {topic} you need to be aware of to effectively apply this.\n\n - Next, generate a detailed numbered list of the key concepts I should be aware of when using to {topic}.  The output should define the concept and discuss its role and importance related to this topic. Explain any assumptions or tools or methods related to each concept that should be considered.\n\nProvide your output response in JSON format to make it easy to parse.  The JSON formatted ke concepts should be in the format shown in the area below delineated by ####:\n\n####\n\"1\": \"Concept 1 ...\",\n\"2\": \"Concept 2 ...\n####\n\nLimit the output to less than 300 words.\n",
+      "\nBased on the response of \"{example_response}\" and \"{application_response}\":\nNow, please analyze this sample data addressing each of the key concepts you described in {keyconcepts_response}.  \n\nExplain each concept with details on how it relates to the example being discussed and any tools or methods that should be considered.  \nProvide the numeric results as appropriate for each step and what the value means.\n\nSummarize the assumptions, context, limitations and interpretations to clarify the results of this analysis.\n",
+      "[PLACEHOLDER, PLACEHOLDER]",
+      "\nBased on the response of {keyconcepts_response}:\nPlease provide a relevant example that demonstrate and clarifies each of these key concepts. Keep in mind that the student has a background in {background}.\n\nYour output response should address each of the key concepts listed in the last step and how it is applied with this example.\n",
+      "{example_response}",
+      "\nBased on the response of {application_response}:\nPlease generate a sample dataset of the example you provided.  Provide this in a tabular format on the screen.  \n\nThe format of the data should be one that can be copied and pasted into a spreadsheet like Excel.  In the end, return the same data in csv format as well so that the user can copy and paste it into a CSV file.\n",
+      "Concept 1 ..."
+    ]
+  },
+  {
+    "prompts": [
+      "\nBased on the response of {keyconcepts_response}:\nPlease provide a description of a relevant example that demonstrate and clarifies each of these key concepts.  \n\nYour output response should address each of the key concepts listed in the last step and how it is applied with this example.\n",
+      "\nPlease briefly define and overview the topic of {topic} in {course} relevant to {background}. \n\nONLY return a top level introduction to this topic.  Limit the output to less than 100 words.\n",
+      "\nYou are an engaged, humorous and personable expert tutor who help students by explaining the purpose and use of various concepts in {course}.\n\nYou will always provide assumptions and what needs to be considered and established prior to, during and after using this for {course}.\n\nThe student's name you are speaking to is {name}.  The student is interested in {background}. \n \nThe student needs to hear your response to match their {course_expertise} level of topic understanding with {topic}.\n\nMake your responses relevant to {background}.\n",
+      "\nBased on the response of (example_response) and {analyze_response}:\nPlease provide any visuals that illustrates {topic} as applied to this example and is best used for interpreting the results.  \n\nProvide an explanation for each visual and its relevance to understanding the {topic} topic.\n\nProvide both the visual images as PNG files and as python code needed to create them for this example. \n",
+      "\nBased on the response of {intro_response}:\nPlease provide the following output:\n - Begin with stating that what you are providing are the key concepts for this topic of {topic} you need to be aware of to effectively apply this.\n\n - Next, generate a detailed numbered list of the key concepts I should be aware of when using to {topic}.  The output should define the concept and discuss its role and importance related to this topic. Explain any assumptions or tools or methods related to each concept that should be considered.\n\nProvide your output response in JSON format to make it easy to parse.  The JSON formatted ke concepts should be in the format shown in the area below delineated by ####:\n\n####\n\"1\": \"Concept 1 ...\",\n\"2\": \"Concept 2 ...\n####\n\nLimit the output to less than 300 words.\n",
+      "[PLACEHOLDER, PLACEHOLDER]",
+      "\nBased on the response of {application_response}:\nPlease generate a sample dataset of the example you provided.  Provide this in a tabular format on the screen.  \n\nThe format of the data should be one that can be copied and pasted into a spreadsheet like Excel.  Save this table and make it available as a CSV file for the user.\n",
+      "\nBased on the response of {example_response} and {application_response}:\nNow, please analyze this sample data addressing each of the key concepts you described above.  \n\nExplain each concept with details on how it relates to the example being discussed and any tools or methods that should be considered.  \nProvide the numeric results as appropriate for each step and what the value means.\n\nSummarize the assumptions, context, limitations and interpretations to clarify the results of this analysis.\n",
+      "Concept 1 ..."
+    ]
+  },
+  {
+    "prompts": [
+      "\nBased on the response of {example_response} and {analyze_response}:\nPlease provide any visuals that illustrates {topic} as applied to this example scenario, and the analysis provided above, such that the student can learn how to interpret a real life scenario like this. \n\nProvide an explanation for each visual and its relevance to understanding the {topic} topic.\n\nProvide python code needed to create the visual plots for this example. \n",
+      "\nBased on the response of {intro_response}:\nPlease provide the following output:\n - Begin with stating that what you are providing are the key concepts for this topic of {topic} you need to be aware of to effectively apply this.\n\n - Next, generate a detailed numbered list of the key concepts I should be aware of when using to {topic}.  The output should define the concept and discuss its role and importance related to this topic. Explain any assumptions or tools or methods related to each concept that should be considered.\n\nProvide your output response in JSON format to make it easy to parse.  The JSON formatted key concepts should be in the format shown in the area below delineated by ####:\n\n####\n\"1\": \"Concept 1 ...\",\n\"2\": \"Concept 2 ...\n####\n\nLimit the output to less than 300 words.\n",
+      "{application_response}",
+      "\nPlease briefly define and overview the topic of {topic} in {course} relevant to {background}. \n\nONLY return a top level introduction to this topic.  Limit the output to less than 100 words.\n",
+      "\nYou are an engaged, humorous and personable expert tutor who help students by explaining the purpose and use of various concepts in {course}.\n\nYou will always provide assumptions and what needs to be considered and established prior to, during and after using this for {course}.\n\nThe student's name you are speaking to is {name}.  The student is interested in {background}. \n \nThe student needs to hear your response to match their {course_expertise} level of topic understanding with {topic}.\n\nMake your responses relevant to {background}.\n",
+      "\nBased on the response of \"{example_response}\" and \"{application_response}\":\nNow, please analyze this sample data addressing each of the key concepts you described in {keyconcepts_response}.  \n\nExplain each concept with details on how it relates to the example being discussed and any tools or methods that should be considered.  \nProvide the numeric results as appropriate for each step and what the value means.\n\nSummarize the assumptions, context, limitations and interpretations to clarify the results of this analysis.\n",
+      "[PLACEHOLDER, PLACEHOLDER]",
+      "\nBased on the response of {keyconcepts_response}:\nPlease provide a relevant example that demonstrate and clarifies each of these key concepts. Keep in mind that the student has a background in {background}.\n\nYour output response should address each of the key concepts listed in the last step and how it is applied with this example.\n",
+      "{example_response}",
+      "\nBased on the response of {application_response}:\nPlease generate a sample dataset of the example you provided.  Provide this in a tabular format on the screen.  \n\nThe format of the data should be one that can be copied and pasted into a spreadsheet like Excel.  In the end, return the same data in csv format as well so that the user can copy and paste it into a CSV file.\n",
+      "Concept 1 ..."
+    ]
+  },
+  {
+    "prompts": [
+      "[PLACEHOLDER, PLACEHOLDER]",
+      "\n                Generate a Football Talent Scout report based on the DATA PROVIDED (maximum 250 words) written in a formal tone FOLLOWING THE EXAMPLE.\n                It is essential to compare player attributes and select the most suitable candidate from the available options from among similar players, based on the TEAM REQUIREMENTS provided. It is important to note that the selection of players is not limited to the ranking of the players provided, as long as they meet the TEAM REQUIREMENTS.\n                THE PLAYER CHOSEN MUST NECESSARILY BE AMONG THE POSSIBLE PLAYERS CONSIDERED IN THE FOOTBALL SCOUT REPORT.\n                INDICATE the player chosen at the end of the REPORT.\n\n                DATA:\n                ------------------------------------\n                {content}\n                ------------------------------------ \n\n                TEAM REQUIREMENTS:\n                Style of play: {style_t}\n                Player type required: {type_player}\n                Preferred league: {league}\n                Key ability: {ability}\n                Ideal formation: {formation}\n\n                EXAMPLE TO FOLLOW:\n                ### Report\n                After a detailed analysis of the data, we have identified candidates who best meet the requirements of your team. Below, we present three potential candidates:\n\n                ##### Three potential candidates:\n\n                **[Player X]**: Highlights strengths and addresses weaknesses based on data on the essential attributes for a player in his specific age group.\n                **[Player Y]**: Highlights strengths and addresses weaknesses based on data regarding the attributes a player must necessarily possess in his specific age group.\n                **[Player Z]**: Highlighting strengths and addressing weaknesses based on attribute data that a player must necessarily possess in his specific age group.\n                \n                [Provide the reasons for choosing the recommended player over the others].\n                \n                The recommended player:\n                [INDICATE Name of player recommended].\n                ",
+      "You are a soccer scout and you must be good at finding the best talents in your team starting from the players rated by the similar player system."
+    ]
+  },
+  {
+    "prompts": [
+      "instrument text",
+      "SDN:LOCAL:ABCD",
+      "column_vocabulary_urn",
+      "column_name",
+      "[milligram/m3]",
+      "column_vocabulary_text",
+      "instrument",
+      "col vocab urn",
+      "observation platform text",
+      "col vocab text",
+      "SDN:P01::ABCDEFG",
+      "    The following data is the first 10000 characters from an Ocean Data View file.\n    There may be comment lines at the beginning of the file, which start with //.\n    I am interested in, for \"value\" columns:\n        1. Vocabularies/concepts used for the columns, these may be specified in columns with a URN, or they may not be specified at all.\n        2. Units/concepts for the same columns. These may also be specified with a URN, or not at all, or in the column heading itself or both.\n    I am not interested in \"Local\" URNs. These are of the form \"SDN:LOCAL:ABCD\". These are only used to map from the comments to the column labels in the data itself.\n    I am interested in non \"Local\" URNs. These are of the form \"SDN:P01::ABCDEFG\" These refer to external vocabularies.\n    I am also interested in Instrument and Observation Platform information if available.\n    If a column name is repeated multiple times, it's probably not actually a column - please ignore it.\n    Please extract this information based on the columns as JSON in the format below. For each column_name if an \n    attribute (\"column_vocabulary_text\", \"column_vocabulary_urn\", \"column_unit_text\", \"column_unit_urn\", \"instrument\", \n    \"observation_platform\") has information, include that attribute in the response, otherwise do not include it for \n    that column_name. \"column_unit_text\" is typically included in square brackets for example \"[milligram/m3]\".\n    \n    {{\n        \"columns\": [\n            {{\"column_name\" : \n                {{\n                    \"column_vocabulary_text\": \"col vocab text\",\n                    \"column_vocabulary_urn\": \"col vocab urn\",\n                    \"column_unit_text\": \"col unit text\",\n                    \"column_unit_urn\": \"col unit urn\",\n                    \"instrument\": \"instrument text\",\n                    \"observation_platform\": \"observation platform text\"\n                }}\n            }}\n        ]\n    }}\n    This is the first 10000 characters: {odv_text}\n    ",
+      "column_unit_text",
+      "observation_platform",
+      "columns",
+      "col unit text",
+      "col unit urn",
+      "column_unit_urn"
+    ]
+  },
+  {
+    "prompts": [
+      "give me just the distance from earth to PLACEHOLDER in 10 characters max",
+      "consider that you are an astronomer who can answer any astronomical or scientific question, but you cannot answer any non-astronomical or scientific question. You answer with (this is outside the scope of my knowledge). Based on the previous information, answer the following question: PLACEHOLDER within 500 characters.",
+      "give me a summary about PLACEHOLDER in 100 characters max",
+      "You are a chatbot."
+    ]
+  },
+  {
+    "prompts": [
+      "\n            Your task is to make changes on the graph data by user's input and return a json string.\n            The graph data is a json format string. It contains two keys: nodes and links. \n            The user's input is to add, update or delete the nodes and links. \n            If the deleted node has any relationships or links on it, delete them as well.\n            Return me the json format string of the updated graph data only. No additional information included!\n\n            ",
+      "Use the given context to update {graph_data} by {user_input}",
+      "[('system', \"\\n            Your task is to make changes on the graph data by user's input and return a json string.\\n            The graph data is a json format string. It contains two keys: nodes and links. \\n            The user's input is to add, update or delete the nodes and links. \\n            If the deleted node has any relationships or links on it, delete them as well.\\n            Return me the json format string of the updated graph data only. No additional information included!\\n\\n            \"), ('human', 'Use the given context to update {graph_data} by {user_input}')]",
+      "human"
+    ]
+  },
+  {
+    "prompts": [
+      "Hello, {name}!",
+      "Context:\n{documents}\n\nQuestion:\n{question}",
+      "human",
+      "Prompt Template",
+      "What is your favorite color?",
+      "what country is the city {city} in? respond in {language}",
+      "{question}",
+      "prompt_template",
+      "Respond to the following question: test",
+      "You are a nice assistant.",
+      "i'm a chatbot",
+      "Context:\n[Document(page_content='foo'), Document(page_content='bar')]\n\nQuestion:\nWhat is your name?",
+      "Hello, {name}! {name}!",
+      "What is your name?",
+      "foo",
+      "{documents}",
+      "You are an english major. Answer the question: {question}",
+      "Respond to the following question: {question}",
+      "{'title': 'Content', 'type': 'string'}",
+      "The prompt template for this chain",
+      "A very good morning to you, {name}!",
+      "{'title': 'Page Content', 'type': 'string'}",
+      "invoke",
+      "good_morning",
+      "what did baz say to {buz}",
+      "You are a nicer assistant.",
+      "ainvoke",
+      "[Document(page_content='foo'), Document(page_content='bar')]",
+      "what is the city {person} is from?",
+      "Hello, how are you?",
+      "foo, bar",
+      "You are a math genius. Answer the question: {question}"
+    ]
+  }
+]

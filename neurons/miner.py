@@ -43,7 +43,7 @@ class Miner(BaseMinerNeuron):
         client = genai.Client(api_key=api_key)
 
         if operation == "optimize_prompt":
-            bt.logging.info("→ Sending prompt optimization request to model...")
+            bt.logging.info("→ Sending system prompt optimization request to model...")
         
             # Validate required parameters
             if not system_prompt or not sample_query or not json_schema:
@@ -56,17 +56,32 @@ class Miner(BaseMinerNeuron):
                 temperature=0.7
             )
         
-            # Build the prompt combining system and user content
-            prompt_text = f"{system_prompt}\n\nUser Query: {sample_query}"
+            # Build the prompt - ask Gemini to optimize the system prompt
+            optimization_task = f"""Analyze and optimize the following system prompt for better performance and clarity.
+
+Original System Prompt:
+{system_prompt}
+
+Sample User Query (for context):
+{sample_query}
+
+Your task is to:
+1. Improve the clarity and specificity of instructions
+2. Enhance structure and logical flow
+3. Add concrete examples if missing
+4. Remove ambiguities and contradictions
+5. Ensure comprehensive coverage of the task
+
+Provide the optimized system prompt as JSON output."""
         
             try:
                 response = client.models.generate_content(
                     model="gemini-2.5-flash",
-                    contents=prompt_text,
+                    contents=optimization_task,
                     config=config
                 )
             
-                bt.logging.info("✓ Prompt optimization request successful.")
+                bt.logging.info(f"✓ System prompt optimization request successful.")
                 return response
             
             except Exception as e:
@@ -125,18 +140,18 @@ class Miner(BaseMinerNeuron):
         
     async def optimize_prompt(self, system_prompt: str, sample_user_query: typing.Union[str, list], json_schema: dict) -> dict:
         """
-        Optimize prompt and always return a dict.
+        Optimize system prompt using Gemini and always return a dict.
         """
         try:
-            bt.logging.info(f"Starting Prompt Optimization...")
+            bt.logging.info(f"Starting System Prompt Optimization...")
             
             # Handle both string and list inputs for sample_user_query
             if isinstance(sample_user_query, list):
                 bt.logging.info(f"Received list of {len(sample_user_query)} queries, joining them...")
                 sample_user_query = "\n".join(sample_user_query)
             
-            bt.logging.debug(f"System prompt: {system_prompt[:100]}...")
-            bt.logging.debug(f"Sample query: {sample_user_query[:100]}...")
+            bt.logging.debug(f"Original system prompt: {system_prompt[:100]}...")
+            bt.logging.debug(f"Sample query (for context): {sample_user_query[:100]}...")
             
             response = self.connect_to_gemini(
                 operation="optimize_prompt",
@@ -156,7 +171,7 @@ class Miner(BaseMinerNeuron):
                     bt.logging.error(f"Gemini returned non-dict type: {type(optimized_data)}")
                     return {}
                 
-                bt.logging.info("✓ Successfully parsed JSON response")
+                bt.logging.info("✓ Successfully parsed optimized prompt JSON")
                 bt.logging.info(f"Parsed keys: {list(optimized_data.keys())}")
                 return optimized_data
             
@@ -166,7 +181,7 @@ class Miner(BaseMinerNeuron):
                 return {}
         
         except Exception as e:
-            bt.logging.error(f"✗ Error during prompt optimization: {e}", exc_info=True)
+            bt.logging.error(f"✗ Error during system prompt optimization: {e}", exc_info=True)
             return {}
         
         
@@ -185,10 +200,10 @@ class Miner(BaseMinerNeuron):
             bt.logging.info(f"  - Type: {type(synapse).__name__}")
             bt.logging.info(f"  - Has 'output' attr: {hasattr(synapse, 'output')}")
             bt.logging.info(f"  - Initial output value: {synapse.output}")
-            bt.logging.info(f"  - System prompt length: {len(synapse.system_prompt) if synapse.system_prompt else 0}")
+            bt.logging.info(f"  - System prompt : {synapse.system_prompt[:100]}...")
             bt.logging.info(f"  - Sample query type: {type(synapse.sample_user_query)}")
             
-            # Call optimize_prompt - this ALWAYS returns a dict
+            # Call optimize_prompt - optimizes the SYSTEM PROMPT
             optimized_result = await self.optimize_prompt(
                 system_prompt=synapse.system_prompt,
                 sample_user_query=synapse.sample_user_query,
@@ -196,7 +211,7 @@ class Miner(BaseMinerNeuron):
             )
             
             # Validate result
-            bt.logging.info(f"Optimization result:")
+            bt.logging.info(f"System prompt optimization result:")
             bt.logging.info(f"  - Type: {type(optimized_result)}")
             bt.logging.info(f"  - Is dict: {isinstance(optimized_result, dict)}")
             bt.logging.info(f"  - Content: {optimized_result}")
@@ -212,15 +227,15 @@ class Miner(BaseMinerNeuron):
             
             # Final validation
             if synapse.output is None:
-                bt.logging.warning(" Output is None after setting! Using empty dict")
+                bt.logging.warning("⚠ Output is None after setting! Using empty dict")
                 synapse.output = {}
             
             if not isinstance(synapse.output, dict):
-                bt.logging.warning(f" Output is not dict, it's {type(synapse.output)}! Converting...")
+                bt.logging.warning(f"⚠ Output is not dict, it's {type(synapse.output)}! Converting...")
                 synapse.output = {}
             
             bt.logging.info("=" * 60)
-            bt.logging.info("✓ Successfully prepared synapse for return")
+            bt.logging.info("✓ Successfully prepared synapse with optimized system prompt")
             bt.logging.info("=" * 60)
             
             return synapse
